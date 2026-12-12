@@ -2,18 +2,23 @@ import { BrowserWindow, dialog, ipcMain } from 'electron';
 import path from 'node:path';
 import { IPC } from '../shared/api';
 import type { ImportResult, Snapshot } from '../shared/types';
+import type { EpgService } from './epg/service';
 import type { AppRepository } from './repo';
 import type { StreamHeaderHooks } from './streams/headers';
 import { bool, httpUrl, num, settingsPatch, statePatch, status, str, strOrNull } from './validate';
 
+/** Größter Zeitraum, den der Renderer auf einmal abfragen darf (ein Guide-Tag plus Rand). */
+const MAX_RANGE_MS = 26 * 3_600_000;
+
 export interface IpcDeps {
   repo: AppRepository;
+  epg: EpgService;
   streams: StreamHeaderHooks;
   snapshot: () => Snapshot;
   window: () => BrowserWindow | null;
 }
 
-export function registerIpc({ repo, streams, snapshot, window }: IpcDeps): void {
+export function registerIpc({ repo, epg, streams, snapshot, window }: IpcDeps): void {
   ipcMain.handle(IPC.getSnapshot, () => snapshot());
 
   ipcMain.handle(IPC.sourcesAddUrl, async (_e, url: unknown, name: unknown): Promise<ImportResult> => {
@@ -56,4 +61,13 @@ export function registerIpc({ repo, streams, snapshot, window }: IpcDeps): void 
 
   ipcMain.handle(IPC.stateUpdate, (_e, patch: unknown) => repo.updateState(statePatch(patch)));
   ipcMain.handle(IPC.settingsUpdate, (_e, patch: unknown) => repo.updateSettings(settingsPatch(patch)));
+
+  ipcMain.handle(IPC.epgNowNext, (_e, at: unknown) => epg.nowNext(num(at)));
+  ipcMain.handle(IPC.epgRange, (_e, from: unknown, to: unknown) => {
+    const start = num(from);
+    return epg.range(start, Math.min(num(to), start + MAX_RANGE_MS));
+  });
+  ipcMain.handle(IPC.epgRefresh, () => epg.refresh());
+  ipcMain.handle(IPC.epgChannels, () => epg.channels());
+  ipcMain.handle(IPC.epgAssignments, () => epg.assignments());
 }

@@ -1,5 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { ChannelsPanel } from '../ChannelsPanel/ChannelsPanel';
+import { EpgPanel } from '../EpgPanel/EpgPanel';
 import { FavoritesPanel } from '../FavoritesPanel/FavoritesPanel';
 import { IconButton } from '../IconButton/IconButton';
 import { Icon, type IconName } from '../Icon/Icon';
@@ -7,11 +8,12 @@ import { InfoPanel } from '../InfoPanel/InfoPanel';
 import { SourcesPanel } from '../SourcesPanel/SourcesPanel';
 import styles from './Settings.module.css';
 
-type Tab = 'channels' | 'favorites' | 'sources' | 'info';
+type Tab = 'channels' | 'favorites' | 'epg' | 'sources' | 'info';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'channels', label: 'Sender', icon: 'list' },
   { id: 'favorites', label: 'Favoriten', icon: 'star' },
+  { id: 'epg', label: 'Programm', icon: 'guide' },
   { id: 'sources', label: 'Quellen', icon: 'link' },
   { id: 'info', label: 'Info', icon: 'info' },
 ];
@@ -44,6 +46,7 @@ export default function Settings({ onClose }: SettingsProps): ReactElement {
           <h2 className={styles.sectionTitle}>{active?.label}</h2>
           {tab === 'channels' && <ChannelsPanel />}
           {tab === 'favorites' && <FavoritesPanel />}
+          {tab === 'epg' && <EpgPanel />}
           {tab === 'sources' && <SourcesPanel />}
           {tab === 'info' && <InfoPanel />}
         </div>

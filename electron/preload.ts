@@ -39,6 +39,13 @@ const api: ColinApi = {
   settings: {
     update: (patch) => invoke(IPC.settingsUpdate, patch),
   },
+  epg: {
+    nowNext: (at) => invoke(IPC.epgNowNext, at),
+    range: (from, to) => invoke(IPC.epgRange, from, to),
+    refresh: () => invoke(IPC.epgRefresh),
+    channels: () => invoke(IPC.epgChannels),
+    assignments: () => invoke(IPC.epgAssignments),
+  },
 };
 
 contextBridge.exposeInMainWorld('colintv', api);

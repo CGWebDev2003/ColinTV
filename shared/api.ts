@@ -1,4 +1,4 @@
-import type { AppStateFile, ChannelStatus, FavoriteList, ImportResult, Settings, Snapshot } from './types';
+import type { AppStateFile, ChannelStatus, FavoriteList, ImportResult, NowNext, Programme, Settings, Snapshot, XmltvChannelInfo } from './types';
 
 /** Die einzige Schnittstelle des Renderers zum Main-Prozess (window.colintv). */
 export interface ColinApi {
@@ -32,6 +32,17 @@ export interface ColinApi {
   settings: {
     update(patch: Partial<Settings>): Promise<void>;
   };
+  epg: {
+    /** Jetzt/Danach pro Sender-ID (nur Sender mit Programmdaten). */
+    nowNext(at: number): Promise<Record<string, NowNext>>;
+    /** Sendungen pro Sender-ID, die den Zeitraum berühren (höchstens 26 h). */
+    range(from: number, to: number): Promise<Record<string, Programme[]>>;
+    refresh(): Promise<void>;
+    /** Alle Sender der XMLTV-Quelle, für die manuelle Zuordnung. */
+    channels(): Promise<XmltvChannelInfo[]>;
+    /** Sender-ID → zugeordnete XMLTV-ID. */
+    assignments(): Promise<Record<string, string>>;
+  };
 }
 
 export const IPC = {
@@ -53,4 +64,9 @@ export const IPC = {
   playerPrepare: 'colintv:player:prepare',
   stateUpdate: 'colintv:state:update',
   settingsUpdate: 'colintv:settings:update',
+  epgNowNext: 'colintv:epg:nowNext',
+  epgRange: 'colintv:epg:range',
+  epgRefresh: 'colintv:epg:refresh',
+  epgChannels: 'colintv:epg:channels',
+  epgAssignments: 'colintv:epg:assignments',
 } as const;

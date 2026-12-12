@@ -111,7 +111,7 @@ export function SourcesPanel(): ReactElement {
       <section className={styles.section}>
         <h3 className={styles.heading}>Playlist hinzufügen</h3>
         <p className={styles.lead}>M3U/M3U8-Playlists per Adresse oder als Datei. Mehrere Quellen werden zu einer Senderliste zusammengeführt.</p>
-        <form className={styles.form} onSubmit={(e) => void submit(e)}>
+        <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
           <TextField label="Adresse" type="url" inputMode="url" placeholder="https://…/playlist.m3u" value={url} onChange={(e) => setUrl(e.currentTarget.value)} error={error} />
           <TextField label="Name (optional)" placeholder="z. B. Regionalsender" value={name} onChange={(e) => setName(e.currentTarget.value)} />
           <div className={styles.formActions}>

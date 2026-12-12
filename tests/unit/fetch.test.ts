@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createFetchText } from '../../electron/playlist/fetch';
+import { createFetchStream, createFetchText } from '../../electron/playlist/fetch';
 
 let server: Server;
 let base = '';
@@ -11,6 +11,10 @@ beforeAll(async () => {
     if (req.url === '/ok.m3u') {
       res.writeHead(200, { 'content-type': 'audio/x-mpegurl' });
       res.end('#EXTM3U\n#EXTINF:-1,A\nhttps://a.example/a.m3u8\n');
+    } else if (req.url === '/half') {
+      res.writeHead(200, { 'content-length': '100000' });
+      res.write('x'.repeat(1000));
+      setTimeout(() => res.destroy(), 50);
     } else if (req.url === '/slow') {
       setTimeout(() => res.end('#EXTM3U'), 2000);
     } else {
@@ -47,5 +51,31 @@ describe('fetchText', () => {
 
   it('rejects unsupported URL schemes', async () => {
     await expect(fetchText('ftp://example.org/x.m3u')).rejects.toThrow('Nur http- und https-Adressen');
+  });
+});
+
+describe('fetchStream', () => {
+  const fetchStream = createFetchStream(fetch);
+
+  async function drain(url: string): Promise<number> {
+    let n = 0;
+    for await (const chunk of await fetchStream(url)) n += chunk.length;
+    return n;
+  }
+
+  it('liefert den Inhalt als Byte-Stream', async () => {
+    expect(await drain(`${base}/ok.m3u`)).toBeGreaterThan(10);
+  });
+
+  it('meldet HTTP-Fehler auf Deutsch', async () => {
+    await expect(drain(`${base}/missing`)).rejects.toThrow('Download fehlgeschlagen (HTTP 404)');
+  });
+
+  it('meldet einen Abbruch mitten im Download', async () => {
+    await expect(drain(`${base}/half`)).rejects.toThrow('Download fehlgeschlagen (Verbindung abgebrochen)');
+  });
+
+  it('lehnt andere Protokolle ab', async () => {
+    await expect(drain('file:///etc/passwd')).rejects.toThrow('Nur http- und https-Adressen werden unterstützt');
   });
 });

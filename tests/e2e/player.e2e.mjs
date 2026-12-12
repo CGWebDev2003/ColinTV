@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
-import { launch, makeDataDir, playlist, readJson, startServer, videoTime, waitFor } from './harness.mjs';
+import { gzipSync } from 'node:zlib';
+import { launch, makeDataDir, playlist, readJson, startServer, videoTime, waitFor, xmltv } from './harness.mjs';
 
-export async function withApp(fn, { routes = {}, dataDir, port = 0 } = {}) {
+export async function withApp(fn, { routes = {}, dataDir, port = 0, settings = () => ({}) } = {}) {
   const srv = await startServer({
     '/playlist.m3u': (_req, res, base) => {
       res.writeHead(200, { 'content-type': 'audio/x-mpegurl' });
       res.end(playlist(base, new URL(base).port));
+    },
+    '/epg.xml': (_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/xml' });
+      res.end(xmltv());
+    },
+    '/epg.xml.gz': (_req, res) => {
+      res.writeHead(200, { 'content-type': 'application/gzip' });
+      res.end(gzipSync(xmltv()));
     },
     '/second.m3u': (_req, res, base) => {
       res.writeHead(200);
@@ -13,7 +22,7 @@ export async function withApp(fn, { routes = {}, dataDir, port = 0 } = {}) {
     },
     ...routes,
   }, port);
-  const dir = dataDir ?? (await makeDataDir(srv.base));
+  const dir = dataDir ?? (await makeDataDir(srv.base, settings(srv.base)));
   const { app, win, errors } = await launch(dir);
   try {
     await fn({ app, win, srv, dir, errors });

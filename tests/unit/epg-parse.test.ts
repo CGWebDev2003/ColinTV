@@ -94,7 +94,7 @@ describe('parseXmltv', () => {
 
   it('lehnt einen abgebrochenen gzip-Stream ab', async () => {
     const gz = gzipSync(await sample());
-    await expect(parseXmltv(maybeGunzip(chunked(gz.subarray(0, Math.floor(gz.length / 2)))), { wanted: wantAll, from, to })).rejects.toThrow();
+    await expect(parseXmltv(maybeGunzip(chunked(gz.subarray(0, Math.floor(gz.length / 2)))), { wanted: wantAll, from, to })).rejects.toThrow('beschädigt oder unvollständig');
   });
 
   it('lehnt eine abgeschnittene XML-Datei ab', async () => {

@@ -1,11 +1,12 @@
 import { app, BrowserWindow, net, protocol, session } from 'electron';
 import path from 'node:path';
 import { LOGO_SCHEME, parseLogoRequest } from '../shared/logo';
-import type { EpgStatus, Snapshot } from '../shared/types';
+import type { Snapshot } from '../shared/types';
+import { EpgService } from './epg/service';
 import { registerIpc } from './ipc';
 import { LogoCache } from './logos/cache';
 import { ensureWritableDataDir, resolveDataDir } from './paths';
-import { createFetchText } from './playlist/fetch';
+import { createFetchStream, createFetchText } from './playlist/fetch';
 import { AppRepository } from './repo';
 import { StreamHeaderHooks } from './streams/headers';
 import { IPC } from '../shared/api';
@@ -31,18 +32,26 @@ async function start(): Promise<void> {
   const userData = app.getPath('userData');
   const dataDir = await ensureWritableDataDir(resolveDataDir(process.env, userData), path.join(userData, 'data'));
 
-  const fetchText = createFetchText((input, init) => net.fetch(input, init));
-  const repo = new AppRepository(dataDir, { fetchText, now: () => new Date() });
+  const fetchFn = (input: string, init?: RequestInit): Promise<Response> => net.fetch(input, init);
+  const repo = new AppRepository(dataDir, { fetchText: createFetchText(fetchFn), now: () => new Date() });
   await repo.init();
 
-  const epgStatus: EpgStatus = { state: 'idle', updatedAt: null, error: null, matched: 0, total: 0 };
-  const snapshot = (): Snapshot => ({ ...repo.snapshot(), epg: epgStatus, dataDir, version: app.getVersion() });
+  const epg = new EpgService({
+    dataDir,
+    now: () => Date.now(),
+    getChannels: () => repo.snapshot().channels,
+    getUrl: () => repo.snapshot().settings.epgUrl,
+    fetchStream: createFetchStream(fetchFn),
+  });
+  await epg.init();
+
+  const snapshot = (): Snapshot => ({ ...repo.snapshot(), epg: epg.status(), dataDir, version: app.getVersion() });
 
   const devOrigin = devServerUrl ? new URL(devServerUrl).origin : null;
   const streams = new StreamHeaderHooks((url) => devOrigin !== null && url.startsWith(devOrigin));
   streams.install(session.defaultSession);
 
-  const logos = new LogoCache(path.join(dataDir, 'logos'), (input, init) => net.fetch(input, init));
+  const logos = new LogoCache(path.join(dataDir, 'logos'), fetchFn);
   protocol.handle(LOGO_SCHEME, async (request) => {
     const remote = parseLogoRequest(request.url);
     const image = remote ? await logos.get(remote) : null;
@@ -50,23 +59,32 @@ async function start(): Promise<void> {
     return new Response(new Uint8Array(image.body), { headers: { 'content-type': image.mime, 'cache-control': 'max-age=604800' } });
   });
 
-  registerIpc({ repo, streams, snapshot, window: () => mainWindow });
+  registerIpc({ repo, epg, streams, snapshot, window: () => mainWindow });
 
   let pushTimer: NodeJS.Timeout | null = null;
-  repo.onChange(() => {
+  const pushSnapshot = (): void => {
     if (pushTimer) return;
     pushTimer = setTimeout(() => {
       pushTimer = null;
       mainWindow?.webContents.send(IPC.snapshot, snapshot());
     }, 30);
+  };
+  repo.onChange(() => {
+    pushSnapshot();
+    void epg.sync();
   });
+  epg.onChange(pushSnapshot);
 
   mainWindow = createMainWindow();
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
 
-  void repo.refreshStaleSources();
+  // EPG erst starten, wenn die Sender stehen: sonst würde ohne Senderliste geladen.
+  void repo
+    .refreshStaleSources()
+    .catch(() => undefined)
+    .then(() => epg.start());
 }
 
 app.whenReady().then(start).catch((err: unknown) => {

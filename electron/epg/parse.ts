@@ -32,10 +32,17 @@ export function maybeGunzip(input: AsyncIterable<Chunk>): Readable {
     const first = await it.next();
     if (first.done === true) return;
     const head = toBuffer(first.value);
+    let sourceError: unknown = null;
     async function* all(): AsyncGenerator<Buffer> {
       yield head;
       for (;;) {
-        const next = await it.next();
+        let next: IteratorResult<Chunk>;
+        try {
+          next = await it.next();
+        } catch (err) {
+          sourceError = err;
+          throw err;
+        }
         if (next.done === true) return;
         yield toBuffer(next.value);
       }
@@ -46,9 +53,14 @@ export function maybeGunzip(input: AsyncIterable<Chunk>): Readable {
     }
     const gunzip = createGunzip();
     pipeline(Readable.from(all()), gunzip, () => undefined);
-    for await (const chunk of gunzip) {
-      const data: unknown = chunk;
-      if (Buffer.isBuffer(data)) yield data;
+    try {
+      for await (const chunk of gunzip) {
+        const data: unknown = chunk;
+        if (Buffer.isBuffer(data)) yield data;
+      }
+    } catch {
+      // Fehler der Quelle (z. B. Verbindungsabbruch) durchreichen, sonst ist das Archiv kaputt.
+      throw sourceError ?? new Error('Die EPG-Datei ist beschädigt oder unvollständig');
     }
   }
   return Readable.from(source());

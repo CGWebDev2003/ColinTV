@@ -7,6 +7,7 @@ import { Toasts } from './components/Toasts/Toasts';
 import { TopBar } from './components/TopBar/TopBar';
 import { useFullscreen } from './hooks/useFullscreen';
 import { AppProvider, useApp } from './state/AppState';
+import { EpgProvider } from './state/EpgState';
 import wordmark from './assets/wordmark.webp';
 import styles from './App.module.css';
 
@@ -57,7 +58,9 @@ function Shell(): ReactElement {
 export function App(): ReactElement {
   return (
     <AppProvider>
-      <Shell />
+      <EpgProvider>
+        <Shell />
+      </EpgProvider>
     </AppProvider>
   );
 }

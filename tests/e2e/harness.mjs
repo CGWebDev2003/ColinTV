@@ -77,6 +77,31 @@ export function playlist(base, port) {
   ].join('\n');
 }
 
+const stamp = (ms) => new Date(ms).toISOString().replace(/[-:T]/g, '').slice(0, 14) + ' +0000';
+
+/** XMLTV mit Zeiten relativ zu `now`: Testbild läuft seit 30 min, Referer TV seit 60 min. */
+export function xmltv(now = Date.now()) {
+  const min = 60_000;
+  const prog = (ch, from, to, title, extra = '') =>
+    `<programme start="${stamp(now + from * min)}" stop="${stamp(now + to * min)}" channel="${ch}"><title lang="de">${title}</title>${extra}</programme>`;
+  const series = [];
+  for (let i = 0; i < 48; i++) series.push(prog('Testbild.de', 90 + i * 60, 150 + i * 60, `Programm ${i + 1}`));
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<tv>',
+    '<channel id="Testbild.de"><display-name>Testbild</display-name></channel>',
+    '<channel id="RefTV.de"><display-name>Referer TV</display-name></channel>',
+    '<channel id="Mapping.de"><display-name>Zuordnungskanal</display-name></channel>',
+    prog('Testbild.de', -30, 30, 'Testsendung Eins', '<sub-title>Pilot</sub-title><desc>Eine Sendung &amp; ein Test.</desc><category>Test</category><episode-num system="onscreen">S01 E01</episode-num>'),
+    prog('Testbild.de', 30, 90, 'Testsendung Zwei'),
+    ...series,
+    prog('RefTV.de', -60, 60, 'Referer Magazin'),
+    prog('RefTV.de', 60, 120, 'Referer Nachrichten'),
+    prog('Mapping.de', -10, 50, 'Zugeordnete Show'),
+    '</tv>',
+  ].join('\n');
+}
+
 /** Legt einen frischen Datenordner an, dessen einzige Quelle die Test-Playlist ist. */
 export async function makeDataDir(base, settings = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'colintv-e2e-'));

@@ -1,13 +1,20 @@
 import { useEffect, useRef, type ReactElement } from 'react';
 import { useApp } from '../../state/AppState';
+import { useEpg } from '../../state/EpgState';
 import { ChannelRow } from '../ChannelRow/ChannelRow';
 import { EmptyState } from '../EmptyState/EmptyState';
 import { FavoriteMenu } from '../FavoriteMenu/FavoriteMenu';
+import { NowNextLine } from '../NowNextLine/NowNextLine';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './ChannelList.module.css';
 
 export function ChannelList(): ReactElement {
   const { snapshot, current, play, list, activeList } = useApp();
+  const { now, nowNext } = useEpg();
+  const epgFor = (id: string): ReactElement | undefined => {
+    const data = nowNext[id];
+    return data ? <NowNextLine data={data} now={now} /> : undefined;
+  };
   const listRef = useRef<HTMLUListElement>(null);
   const loading = snapshot?.sources.some((s) => s.lastLoadedAt === null && s.lastError === null) ?? true;
 
@@ -50,7 +57,14 @@ export function ChannelList(): ReactElement {
       {empty ?? (
         <ul ref={listRef} className={styles.rows}>
           {list.map((c) => (
-            <ChannelRow key={c.id} channel={c} active={c.id === current?.id} onPlay={play} actions={<FavoriteMenu channel={c} />} />
+            <ChannelRow
+              key={c.id}
+              channel={c}
+              active={c.id === current?.id}
+              onPlay={play}
+              detail={epgFor(c.id)}
+              actions={<FavoriteMenu channel={c} />}
+            />
           ))}
         </ul>
       )}
