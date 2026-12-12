@@ -94,7 +94,8 @@
       "syncDesktopName": true
     },
     "appImage": {
-      "artifactName": "ColinTV-${version}-${arch}.AppImage"
+      "artifactName": "ColinTV-${version}-${arch}.AppImage",
+      "executableArgs": []
     }
   }
 }
