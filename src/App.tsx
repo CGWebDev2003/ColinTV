@@ -9,6 +9,7 @@ import { TopBar } from './components/TopBar/TopBar';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyboard } from './hooks/useKeyboard';
 import { useMiniPlayer } from './hooks/useMiniPlayer';
+import { useRemoteHost } from './hooks/useRemoteHost';
 import { AppProvider, useApp } from './state/AppState';
 import { EpgProvider } from './state/EpgState';
 import { OsdProvider } from './state/OsdState';
@@ -17,6 +18,7 @@ import styles from './App.module.css';
 
 const Settings = lazy(() => import('./components/Settings/Settings'));
 const Guide = lazy(() => import('./components/Guide/Guide'));
+const RemotePairDialog = lazy(() => import('./components/RemotePairDialog/RemotePairDialog'));
 
 const SIDEBAR_ID = 'senderliste';
 
@@ -26,6 +28,7 @@ function Shell(): ReactElement {
   const mini = useMiniPlayer();
   // Im Vollbild holt die Maus am linken Rand (oder die Taste S) die Senderliste als Overlay herein.
   const [edgeOpen, setEdgeOpen] = useState(false);
+  const [remoteOpen, setRemoteOpen] = useState(false);
   const overlay = fullscreen.isFullscreen;
   const overlayOpen = overlay && edgeOpen;
   // Außerhalb des Vollbilds lässt sich die Senderliste einklappen; der Player nimmt dann die ganze Fläche ein.
@@ -44,6 +47,7 @@ function Shell(): ReactElement {
     toggleMini: mini.toggle,
     exitMini: mini.exit,
   });
+  useRemoteHost({ isFullscreen: fullscreen.isFullscreen, isMini: mini.isMini });
 
   useEffect(() => {
     const reset = (): void => setEdgeOpen(false);
@@ -67,6 +71,7 @@ function Shell(): ReactElement {
           <TopBar
             onOpenGuide={() => setView('guide')}
             onOpenSettings={() => setView('settings')}
+            onOpenRemote={() => setRemoteOpen(true)}
             sidebarOpen={!collapsed}
             onToggleSidebar={toggleList}
             sidebarId={SIDEBAR_ID}
@@ -101,6 +106,11 @@ function Shell(): ReactElement {
       {view === 'settings' && (
         <Suspense fallback={null}>
           <Settings onClose={() => setView('tv')} />
+        </Suspense>
+      )}
+      {remoteOpen && (
+        <Suspense fallback={null}>
+          <RemotePairDialog onClose={() => setRemoteOpen(false)} />
         </Suspense>
       )}
       <Toasts />

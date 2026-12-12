@@ -70,7 +70,7 @@ export function isFavoriteList(v: unknown): v is FavoriteList {
 }
 
 export function isSettings(v: unknown): v is Settings {
-  return isRecord(v) && isString(v.epgUrl) && isNumber(v.osdSeconds);
+  return isRecord(v) && isString(v.epgUrl) && isNumber(v.osdSeconds) && (v.remoteUrl === undefined || isString(v.remoteUrl));
 }
 
 export function isWindowBounds(v: unknown): v is WindowBounds {

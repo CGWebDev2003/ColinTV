@@ -2,13 +2,13 @@
 
 # ColinTV
 
-ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, frei verfügbare TV-Livestreams aus M3U-Playlists (HLS/m3u8) ab. Du brauchst dafür weder VLC noch einen Server oder eine Cloud: Senderliste, Favoriten, Programmdaten und Logos liegen ausschließlich lokal in einem `data`-Ordner.
+ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, frei verfügbare TV-Livestreams aus M3U-Playlists (HLS/m3u8) ab. Du brauchst dafür weder VLC noch einen Server oder eine Cloud: Senderliste, Favoriten, Programmdaten und Logos liegen ausschließlich lokal in einem `data`-Ordner. Auf Wunsch wird dein Handy zur [Fernbedienung](#handy-als-fernbedienung).
 
 ![ColinTV mit Senderliste, laufendem Programm und Player](docs/screenshots/fernsehen.webp)
 
 <sub>Alle Bilder zeigen statt einer echten Sendung ein Testbild. Die Programmdaten sind echt.</sub>
 
-**Inhalt:** [Funktionen](#funktionen) · [Installation](#installation) · [Bedienung](#bedienung) · [Einstellungen](#einstellungen) · [Fallback-Liste](#fallback-liste-ausweich-adressen-für-sender) · [Datenordner](#datenordner) · [Rechtliches](#quellen-und-rechtlicher-hinweis) · [Entwicklung](#entwicklung)
+**Inhalt:** [Funktionen](#funktionen) · [Installation](#installation) · [Bedienung](#bedienung) · [Fernbedienung](#handy-als-fernbedienung) · [Einstellungen](#einstellungen) · [Fallback-Liste](#fallback-liste-ausweich-adressen-für-sender) · [Datenordner](#datenordner) · [Rechtliches](#quellen-und-rechtlicher-hinweis) · [Entwicklung](#entwicklung)
 
 ## Funktionen
 
@@ -51,6 +51,20 @@ ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, f
 <p>
   <img src="docs/screenshots/einstellungen-sender.webp" alt="Einstellungen › Sender: Plätze vergeben, sortieren und ausblenden" width="49%">
   <img src="docs/screenshots/einstellungen-favoriten.webp" alt="Einstellungen › Favoriten: Liste „Nachrichten“ mit vier Sendern" width="49%">
+</p>
+
+### Handy als Fernbedienung
+
+- **Koppeln:** Das Handy-Symbol oben rechts in der Kopfzeile öffnet „Handy als Fernbedienung“ mit einem QR-Code und einem sechsstelligen Code (10 Minuten gültig). QR-Code mit der Handykamera scannen oder die Fernbedienungs-App öffnen und den Code eintippen. Danach bleibt das Handy gekoppelt und verbindet sich beim nächsten Öffnen von selbst.
+- **Tasten wie auf einer Fernbedienung:** Steuerkreuz mit OK, Zurück, Programm +/−, Lautstärke (Tasten und Regler), Stumm, Vollbild, Miniplayer, Programmguide, Senderliste, letzter Sender und Ziffern. Gedrückt halten wiederholt Pfeile, Lautstärke und Programm.
+- **Auf dem Handy sichtbar:** Sender, laufende Sendung mit Fortschritt, die nächste Sendung und die Senderliste der aktiven Liste zum Antippen, mit Suche und Umschalten zwischen „Alle Sender“ und den Favoritenlisten.
+- **Direkt im WLAN:** Die Fernbedienung ist eine Web-App ([ColinTV Remote](https://github.com/CGWebDev2003/ColinTV-Remote)), die sich auf den Home-Bildschirm legen lässt. Ihr Server vermittelt nur den Verbindungsaufbau. Danach gehen Tasten, Zustand und Senderliste verschlüsselt und direkt zwischen Handy und PC (WebRTC). ColinTV fragt den Server nur, solange ein Handy gekoppelt oder der Kopplungsdialog offen ist.
+- **Voraussetzung:** Handy und PC im selben Netz. Gäste-WLANs, in denen sich Geräte nicht sehen, und Mobilfunk funktionieren nicht.
+- **Verwalten:** Unter **Einstellungen › Fernbedienung** stehen alle gekoppelten Handys. Entfernen trennt das Handy sofort, es muss sich dann neu koppeln. Dort lässt sich auch die Adresse einer selbst betriebenen Fernbedienungs-App eintragen (Standard: `https://colintv-remote.vercel.app`).
+
+<p>
+  <img src="docs/screenshots/fernbedienung-koppeln.webp" alt="Dialog „Handy als Fernbedienung“ mit QR-Code und Zahlencode" width="64%">
+  <img src="docs/screenshots/fernbedienung-handy.webp" alt="Fernbedienung auf dem Handy: laufende Sendung, Lautstärke, Steuerkreuz und Funktionstasten" width="22%">
 </p>
 
 ### Fenstergröße
@@ -169,6 +183,8 @@ Im Guide bewegst du dich mit den Pfeiltasten von Sendung zu Sendung. **Enter** �
 
 Ein freier oder ausgeblendeter Platz meldet „Platz N nicht belegt“. Der Sender wechselt dann nicht.
 
+Mit dem Handy als Fernbedienung lösen die Tasten dieselben Kürzel aus (siehe [Handy als Fernbedienung](#handy-als-fernbedienung)).
+
 ## Einstellungen
 
 Das Zahnrad oben rechts öffnet die Einstellungen.
@@ -177,6 +193,7 @@ Das Zahnrad oben rechts öffnet die Einstellungen.
 - **Favoriten:** Listen anlegen, befüllen, sortieren, umbenennen und löschen.
 - **Programm:** XMLTV-Adresse eintragen, jetzt aktualisieren, Sender manuell zuordnen.
 - **Quellen:** Playlists per Adresse oder Datei hinzufügen, neu laden oder entfernen.
+- **Fernbedienung:** Handy koppeln, gekoppelte Handys sehen und entfernen, Adresse der Fernbedienungs-App.
 - **Info:** Dauer der Einblendung, Tastenkürzel, Version und Datenordner.
 
 ## Fallback-Liste: Ausweich-Adressen für Sender
@@ -281,7 +298,8 @@ Inhalt:
 | `sources.json` | Playlist-Quellen |
 | `channels.json` | Sender mit Platz, Sichtbarkeit, Status, EPG-Zuordnung, Ausweich-Adressen und der Adresse, die zuletzt lief |
 | `favorites.json` | Favoritenlisten |
-| `settings.json` | EPG-Adresse und Dauer der Einblendung |
+| `settings.json` | EPG-Adresse, Dauer der Einblendung und Adresse der Fernbedienungs-App |
+| `remote.json` | Raum-ID für die Fernbedienung und gekoppelte Handys (Name, Zeitpunkte, nur der Hash ihres Schlüssels) |
 | `state.json` | Lautstärke, Stumm, letzter Sender, gewählte Liste, Senderliste ein- oder ausgeklappt, Position und Größe des Miniplayers |
 | `epg-cache.json`, `epg-channels.json` | zwischengespeicherte Programmdaten |
 | `logos/` | lokal zwischengespeicherte Senderlogos |
@@ -361,3 +379,5 @@ npm run build && xvfb-run -a --server-args="-screen 0 1920x1080x24" node tests/e
 ### Sicherheit
 
 Das Fenster läuft mit `contextIsolation`, `sandbox` und ohne `nodeIntegration`. `webSecurity` bleibt an, und eine Content-Security-Policy ist gesetzt. Netz, Dateien, Playlists und EPG laufen ausschließlich im Main-Prozess. Fehlende CORS-Header sowie Referer und User-Agent pro Sender setzt der Main-Prozess über `session.webRequest`.
+
+Handy als Fernbedienung: Der Renderer nimmt nur Verbindungen an, die der Main-Prozess vom Fernbedienungs-Server holt, und prüft jede Nachricht. Ein Handy meldet sich mit dem Zahlencode (nach 5 Fehlversuchen ungültig) oder mit seinem 256-Bit-Schlüssel, von dem ColinTV nur den SHA-256-Hash speichert. Tasten löst der Main-Prozess als echte Tastendrücke im ColinTV-Fenster aus, sie wirken also nur innerhalb von ColinTV.

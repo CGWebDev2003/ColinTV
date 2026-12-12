@@ -1,4 +1,5 @@
-import type { AppStateFile, ChannelStatus, FavoriteList, ImportResult, NowNext, Programme, Settings, Snapshot, XmltvChannelInfo } from './types';
+import type { PairAuth, RemoteKey } from './remote-protocol';
+import type { AppStateFile, ChannelStatus, FavoriteList, ImportResult, NowNext, Programme, RemoteAuthResult, RemoteOffer, RemotePairing, Settings, Snapshot, XmltvChannelInfo } from './types';
 
 /** Die einzige Schnittstelle des Renderers zum Main-Prozess (window.colintv). */
 export interface ColinApi {
@@ -55,6 +56,24 @@ export interface ColinApi {
     /** Sender-ID → zugeordnete XMLTV-ID. */
     assignments(): Promise<Record<string, string>>;
   };
+  remote: {
+    /** Holt einen Kopplungscode beim Fernbedienungs-Server (QR-Code und Zahlencode). */
+    startPairing(): Promise<RemotePairing>;
+    cancelPairing(): Promise<void>;
+    removeDevice(id: string): Promise<void>;
+    /** Verbindungsangebote von Handys (WebRTC-SDP), vom Main-Prozess aus dem Briefkasten geholt. */
+    onOffer(cb: (offer: RemoteOffer) => void): () => void;
+    /** Ein Handy wurde entfernt: Verbindung trennen. */
+    onRevoke(cb: (deviceId: string) => void): () => void;
+    answer(to: string, id: string, sdp: string): Promise<void>;
+    reject(to: string, id: string, reason: 'busy' | 'invalid'): Promise<void>;
+    /** Prüft ein Handy, das sich über den Datenkanal meldet. */
+    authenticate(auth: PairAuth, device: string): Promise<RemoteAuthResult>;
+    /** Meldet die IDs der verbundenen Handys. */
+    setConnected(ids: string[]): Promise<void>;
+    /** Löst eine Taste der Fernbedienung wie einen echten Tastendruck aus. */
+    key(key: RemoteKey): Promise<void>;
+  };
 }
 
 export const IPC = {
@@ -86,4 +105,14 @@ export const IPC = {
   epgRefresh: 'colintv:epg:refresh',
   epgChannels: 'colintv:epg:channels',
   epgAssignments: 'colintv:epg:assignments',
+  remoteStartPairing: 'colintv:remote:startPairing',
+  remoteCancelPairing: 'colintv:remote:cancelPairing',
+  remoteRemoveDevice: 'colintv:remote:removeDevice',
+  remoteOffer: 'colintv:remote:offer',
+  remoteRevoke: 'colintv:remote:revoke',
+  remoteAnswer: 'colintv:remote:answer',
+  remoteReject: 'colintv:remote:reject',
+  remoteAuthenticate: 'colintv:remote:authenticate',
+  remoteSetConnected: 'colintv:remote:setConnected',
+  remoteKey: 'colintv:remote:key',
 } as const;

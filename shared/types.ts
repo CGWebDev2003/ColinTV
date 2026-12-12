@@ -71,6 +71,8 @@ export interface FavoriteList {
 export interface Settings {
   epgUrl: string;
   osdSeconds: number;
+  /** Adresse der Fernbedienungs-App (ColinTV Remote); fehlt in älteren settings.json = Standardadresse */
+  remoteUrl?: string;
 }
 
 export interface AppStateFile {
@@ -130,6 +132,45 @@ export interface ImportResult {
   error: string | null;
 }
 
+/** Ein gekoppeltes Handy (ohne Geheimnis: der Token steht nur als Hash in remote.json). */
+export interface RemoteDevice {
+  id: string;
+  name: string;
+  pairedAt: string;
+  lastSeenAt: string | null;
+}
+
+/** Laufende Kopplung: Zahlencode und QR-Code (als SVG-Pfad in Modulen, Kantenlänge `size`). */
+export interface RemotePairing {
+  code: string;
+  url: string;
+  qr: { size: number; path: string };
+  /** Ablaufzeit in ms seit 1970 (Uhr des Rechners) */
+  expiresAt: number;
+}
+
+export interface RemoteStatus {
+  /** Eingestellte Adresse der Fernbedienungs-App */
+  serverUrl: string;
+  devices: RemoteDevice[];
+  /** IDs der Handys mit offener Verbindung */
+  connected: string[];
+  pairing: RemotePairing | null;
+  /** Zuletzt erfolgreich gekoppeltes Handy (für die Erfolgsmeldung im Dialog) */
+  lastPaired: { deviceId: string; name: string; at: number } | null;
+  /** Letzter Fehler bei der Verbindung zum Fernbedienungs-Server */
+  error: string | null;
+}
+
+/** Verbindungsangebot eines Handys, vom Main-Prozess aus dem Briefkasten geholt. */
+export interface RemoteOffer {
+  id: string;
+  from: string;
+  sdp: string;
+}
+
+export type RemoteAuthResult = { ok: true; deviceId: string; token: string | null; tv: string } | { ok: false; reason: 'code' | 'token' };
+
 export interface Snapshot {
   channels: Channel[];
   sources: Source[];
@@ -137,6 +178,7 @@ export interface Snapshot {
   settings: Settings;
   state: AppStateFile;
   epg: EpgStatus;
+  remote: RemoteStatus;
   dataDir: string;
   version: string;
 }

@@ -5,16 +5,18 @@ import { FavoritesPanel } from '../FavoritesPanel/FavoritesPanel';
 import { IconButton } from '../IconButton/IconButton';
 import { Icon, type IconName } from '../Icon/Icon';
 import { InfoPanel } from '../InfoPanel/InfoPanel';
+import { RemotePanel } from '../RemotePanel/RemotePanel';
 import { SourcesPanel } from '../SourcesPanel/SourcesPanel';
 import styles from './Settings.module.css';
 
-type Tab = 'channels' | 'favorites' | 'epg' | 'sources' | 'info';
+type Tab = 'channels' | 'favorites' | 'epg' | 'sources' | 'remote' | 'info';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
   { id: 'channels', label: 'Sender', icon: 'list' },
   { id: 'favorites', label: 'Favoriten', icon: 'star' },
   { id: 'epg', label: 'Programm', icon: 'guide' },
   { id: 'sources', label: 'Quellen', icon: 'link' },
+  { id: 'remote', label: 'Fernbedienung', icon: 'remote' },
   { id: 'info', label: 'Info', icon: 'info' },
 ];
 
@@ -48,6 +50,7 @@ export default function Settings({ onClose }: SettingsProps): ReactElement {
           {tab === 'favorites' && <FavoritesPanel />}
           {tab === 'epg' && <EpgPanel />}
           {tab === 'sources' && <SourcesPanel />}
+          {tab === 'remote' && <RemotePanel />}
           {tab === 'info' && <InfoPanel />}
         </div>
       </div>

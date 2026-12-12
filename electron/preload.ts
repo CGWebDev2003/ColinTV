@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import { IPC, type ColinApi } from '../shared/api';
-import type { Snapshot } from '../shared/types';
+import type { RemoteOffer, Snapshot } from '../shared/types';
 
 const invoke = <T>(channel: string, ...args: unknown[]): Promise<T> => ipcRenderer.invoke(channel, ...args);
 
@@ -52,6 +52,26 @@ const api: ColinApi = {
     refresh: () => invoke(IPC.epgRefresh),
     channels: () => invoke(IPC.epgChannels),
     assignments: () => invoke(IPC.epgAssignments),
+  },
+  remote: {
+    startPairing: () => invoke(IPC.remoteStartPairing),
+    cancelPairing: () => invoke(IPC.remoteCancelPairing),
+    removeDevice: (id) => invoke(IPC.remoteRemoveDevice, id),
+    onOffer: (cb) => {
+      const listener = (_event: IpcRendererEvent, offer: RemoteOffer): void => cb(offer);
+      ipcRenderer.on(IPC.remoteOffer, listener);
+      return () => ipcRenderer.removeListener(IPC.remoteOffer, listener);
+    },
+    onRevoke: (cb) => {
+      const listener = (_event: IpcRendererEvent, deviceId: string): void => cb(deviceId);
+      ipcRenderer.on(IPC.remoteRevoke, listener);
+      return () => ipcRenderer.removeListener(IPC.remoteRevoke, listener);
+    },
+    answer: (to, id, sdp) => invoke(IPC.remoteAnswer, to, id, sdp),
+    reject: (to, id, reason) => invoke(IPC.remoteReject, to, id, reason),
+    authenticate: (auth, device) => invoke(IPC.remoteAuthenticate, auth, device),
+    setConnected: (ids) => invoke(IPC.remoteSetConnected, ids),
+    key: (key) => invoke(IPC.remoteKey, key),
   },
 };
 
