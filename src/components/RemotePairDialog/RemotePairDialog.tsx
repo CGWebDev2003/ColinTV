@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { formatPairingCode } from '../../../shared/remote-protocol';
-import type { RemotePairing } from '../../../shared/types';
+import type { QrCodeData } from '../../../shared/types';
 import { ipcErrorMessage } from '../../lib/errors';
 import { formatTime } from '../../lib/time';
 import { useNow } from '../../hooks/useNow';
@@ -26,14 +26,14 @@ function hostOf(url: string): string {
   }
 }
 
-function QrCode({ pairing }: { pairing: RemotePairing }): ReactElement {
-  const { size, path } = pairing.qr;
+function QrCode({ qr, label }: { qr: QrCodeData; label: string }): ReactElement {
+  const { size, path } = qr;
   return (
     <svg
       className={styles.qr}
       viewBox={`${-QUIET} ${-QUIET} ${size + QUIET * 2} ${size + QUIET * 2}`}
       role="img"
-      aria-label="QR-Code zum Koppeln"
+      aria-label={label}
       shapeRendering="crispEdges"
     >
       <rect className={styles.qrLight} x={-QUIET} y={-QUIET} width={size + QUIET * 2} height={size + QUIET * 2} />
@@ -44,7 +44,10 @@ function QrCode({ pairing }: { pairing: RemotePairing }): ReactElement {
 
 type Phase = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string };
 
-/** Koppeln eines Handys: QR-Code und Zahlencode, bis sich ein Handy meldet. */
+/**
+ * Koppeln eines Handys in zwei Schritten: Der erste QR-Code öffnet die Fernbedienungs-App (zum Installieren auf dem
+ * Home-Bildschirm), der zweite koppelt; alternativ der Zahlencode. Gilt, bis sich ein Handy meldet.
+ */
 export default function RemotePairDialog({ onClose }: RemotePairDialogProps): ReactElement {
   const titleId = useId();
   const { snapshot } = useApp();
@@ -126,22 +129,37 @@ export default function RemotePairDialog({ onClose }: RemotePairDialogProps): Re
             )
           ) : (
             <div className={styles.pairing}>
-              <figure className={styles.code} data-expired={expired}>
-                <QrCode pairing={pairing} />
-                <figcaption className={styles.digitsBox}>
-                  <span className={styles.digitsLabel}>oder Code eingeben</span>
+              <ol className={styles.steps}>
+                <li className={styles.step}>
+                  <h3 className={styles.stepTitle}>
+                    <span className={styles.stepNumber} aria-hidden="true">
+                      1
+                    </span>
+                    Fernbedienung öffnen
+                  </h3>
+                  <QrCode qr={pairing.appQr} label="QR-Code für die Fernbedienungs-App" />
+                  <p className={styles.stepText}>
+                    Mit der Handy-Kamera scannen oder <strong className={styles.host}>{hostOf(pairing.appUrl)}</strong> aufrufen. Über „Zum
+                    Home-Bildschirm“ wird sie zur App.
+                  </p>
+                </li>
+                <li className={styles.step} data-expired={expired}>
+                  <h3 className={styles.stepTitle}>
+                    <span className={styles.stepNumber} aria-hidden="true">
+                      2
+                    </span>
+                    Handy koppeln
+                  </h3>
+                  <QrCode qr={pairing.qr} label="QR-Code zum Koppeln" />
+                  <p className={styles.stepText}>Diesen QR-Code scannen oder in der Fernbedienung den Code eintippen:</p>
                   <span className={styles.digits} data-testid="remote-code">
                     {formatPairingCode(pairing.code)}
                   </span>
-                </figcaption>
-              </figure>
-              <ol className={styles.steps}>
-                <li>
-                  Auf dem Handy <strong className={styles.host}>{hostOf(pairing.url)}</strong> öffnen – am besten im selben WLAN wie dieser Rechner.
                 </li>
-                <li>QR-Code mit der Kamera scannen oder den Zahlencode eintippen.</li>
-                <li>Fertig: Das Handy schaltet um, regelt die Lautstärke und zeigt, was gerade läuft.</li>
               </ol>
+              <p className={styles.lead}>
+                Am besten ist das Handy im selben WLAN wie dieser Rechner. Danach schaltet es um, regelt die Lautstärke und zeigt, was gerade läuft.
+              </p>
               <p className={styles.expiry}>
                 {expired ? (
                   'Der Code ist abgelaufen.'

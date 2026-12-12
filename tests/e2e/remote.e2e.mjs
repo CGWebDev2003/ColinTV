@@ -125,6 +125,9 @@ export const tests = {
         const dialog = win.getByRole('dialog', { name: 'Handy als Fernbedienung' });
         await waitFor(async () => (await dialog.getByTestId('remote-code').innerText()) === '246 810', { message: 'Code erscheint nicht' });
         assert.equal(await dialog.getByRole('img', { name: 'QR-Code zum Koppeln' }).count(), 1);
+        // Zweiter QR-Code öffnet nur die Fernbedienungs-App (ohne Kopplungsdaten)
+        assert.equal(await dialog.getByRole('img', { name: 'QR-Code für die Fernbedienungs-App' }).count(), 1);
+        assert.ok(await dialog.getByText(new URL(srv.base).host).isVisible(), 'Adresse der Fernbedienungs-App fehlt');
         const room = server.state.room;
         assert.match(room, /^[A-Za-z0-9_-]{16,64}$/);
 
