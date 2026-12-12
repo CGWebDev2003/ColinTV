@@ -18,7 +18,8 @@
     "e2e": "npm run -s build && node tests/e2e/run.mjs",
     "dist:win": "npm run build && electron-builder --win portable --x64",
     "dist:dir": "npm run build && electron-builder --dir",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "fallback": "node scripts/fallback-playlist.mjs"
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",

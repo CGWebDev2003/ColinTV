@@ -27,3 +27,6 @@ npm-debug.log*
 
 # superpowers workspace
 /.superpowers
+
+# Fallback-Liste (npm run fallback)
+/fallback

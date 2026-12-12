@@ -15,5 +15,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["electron", "shared", "tests/unit", "vite.config.ts"]
+  "include": ["electron", "shared", "scripts/fallback", "tests/unit", "vite.config.ts"]
 }
