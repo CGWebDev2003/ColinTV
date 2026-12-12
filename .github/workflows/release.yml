@@ -1,0 +1,141 @@
+# Baut die Installer für Windows, macOS und Linux auf den passenden GitHub-Servern.
+# - Pull Request: prüfen und bauen; die Installer hängen als Artefakte am Lauf (zum Testen vor dem Mergen).
+# - main: Steht in package.json eine Version, für die es noch kein Tag v<Version> gibt, entsteht der Release
+#   v<Version> mit allen Installern und dem passenden Abschnitt aus CHANGELOG.md. Ohne neue Version passiert nichts.
+name: Installer und Release
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Version prüfen
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        name: Version aus package.json, Release nur ohne vorhandenes Tag
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          release=false
+          if [ "$EVENT" != "pull_request" ] && ! git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+            release=true
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "Version $version, neuer Release: $release" >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    name: Prüfen
+    needs: plan
+    if: github.event_name == 'pull_request' || needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  build:
+    name: Installer ${{ matrix.name }}
+    needs: [plan, verify]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            script: dist:win
+            files: release/*-Setup.exe
+          - name: macOS
+            os: macos-latest
+            script: dist:mac
+            files: release/*.dmg
+          - name: Linux
+            os: ubuntu-latest
+            script: dist:linux
+            files: release/*.deb
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        # Git Bash auch unter Windows: PowerShell verschluckt das „--“ vor den electron-builder-Optionen.
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Installer bauen
+        run: npm run ${{ matrix.script }} -- --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ColinTV-${{ needs.plan.outputs.version }}-${{ matrix.name }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+  release:
+    name: Release veröffentlichen
+    needs: [plan, build]
+    if: needs.plan.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: installer
+          merge-multiple: true
+      - name: Release-Text aus CHANGELOG.md
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          awk -v head="## [$VERSION]" '
+            index($0, head) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          {
+            echo
+            echo '## Downloads'
+            echo
+            echo '| System | Datei |'
+            echo '| --- | --- |'
+            echo "| Windows 10/11 | \`ColinTV-$VERSION-Setup.exe\` |"
+            echo "| macOS 13 oder neuer, Apple-Chip (M1 und neuer) | \`ColinTV-$VERSION-arm64.dmg\` |"
+            echo "| macOS 13 oder neuer, Intel-Prozessor | \`ColinTV-$VERSION-x64.dmg\` |"
+            echo "| Linux (Debian, Ubuntu, Mint) | \`ColinTV-$VERSION-amd64.deb\` |"
+            echo
+            echo "Installation und Hinweise zum ersten Start: [README](https://github.com/$REPO/blob/v$VERSION/README.md#installation)"
+          } >> notes.md
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: gh release create "v$VERSION" installer/* --title "ColinTV $VERSION" --notes-file notes.md --target "$GITHUB_SHA"

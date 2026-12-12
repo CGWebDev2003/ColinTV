@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [2.0.0] – 2026-12-12
+
+### Added
+- Windows-Installer: `npm run dist:win` erzeugt `release/ColinTV-<Version>-Setup.exe`. Ein Doppelklick installiert ColinTV ohne Rückfragen und ohne Administratorrechte für den eigenen Benutzer, legt Verknüpfungen auf dem Desktop und im Startmenü an und startet die App. Deinstallieren über die Windows-Einstellungen.
+- Linux-Installer: `npm run dist:linux` erzeugt `release/ColinTV-<Version>-amd64.deb` für Debian, Ubuntu und Mint. Das Paket legt einen Startmenü-Eintrag und den Befehl `colintv` an und richtet die Chromium-Sandbox samt AppArmor-Profil (Ubuntu ab 24.04) ein.
+- Automatische Releases mit GitHub Actions (`.github/workflows/release.yml`): Jeder Pull Request baut die Installer für Windows, macOS und Linux auf eigenen Servern und hängt sie als Artefakte an. Kommt nach `main` eine Version, für die es noch kein Tag gibt, entsteht der Release `v<Version>` mit allen Installern und dem Abschnitt aus diesem CHANGELOG.
+- Kopplungsdialog der Fernbedienung in zwei Schritten: Ein zweiter QR-Code öffnet die Fernbedienungs-App auf dem Handy (zum Ablegen auf dem Home-Bildschirm), der bisherige QR-Code und der Zahlencode koppeln.
+
+### Changed
+- Die Daten liegen jetzt immer im Benutzerprofil: Windows `%APPDATA%\ColinTV\data`, macOS `~/Library/Application Support/ColinTV/data`, Linux `~/.config/ColinTV/data`. Updates und Deinstallieren lassen sie unberührt. Die README beschreibt, wie man die Daten der portablen Version übernimmt.
+- Der Praxistest `tests/e2e/packaged.mjs` prüft die ausgepackte App und das Programm aus dem .deb-Paket (`deb`) statt der portablen Varianten.
+
+### Removed
+- Portable Windows-.exe und Linux-AppImage. Ihre Daten im Ordner `data` neben der Programmdatei liest ColinTV nicht mehr (`PORTABLE_EXECUTABLE_DIR` und `APPIMAGE` werden ignoriert).
+
 ## [1.4.0] – 2026-12-12
 
 ### Added

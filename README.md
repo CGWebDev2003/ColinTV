@@ -2,7 +2,7 @@
 
 # ColinTV
 
-ColinTV ist eine lokale Fernseh-App für Windows, macOS und Linux. Sie spielt legale, frei verfügbare TV-Livestreams aus M3U-Playlists (HLS/m3u8) ab. Du brauchst dafür weder VLC noch einen Server oder eine Cloud: Senderliste, Favoriten, Programmdaten und Logos liegen ausschließlich lokal in einem `data`-Ordner. Auf Wunsch wird dein Handy zur [Fernbedienung](#handy-als-fernbedienung).
+ColinTV ist eine lokale Fernseh-App für Windows, macOS und Linux. Sie spielt legale, frei verfügbare TV-Livestreams aus M3U-Playlists (HLS/m3u8) ab. Du brauchst dafür weder VLC noch einen Server oder eine Cloud: Senderliste, Favoriten, Programmdaten und Logos liegen ausschließlich lokal in einem `data`-Ordner in deinem Benutzerprofil. Auf Wunsch wird dein Handy zur [Fernbedienung](#handy-als-fernbedienung).
 
 ![ColinTV mit Senderliste, laufendem Programm und Player](docs/screenshots/fernsehen.webp)
 
@@ -55,7 +55,7 @@ ColinTV ist eine lokale Fernseh-App für Windows, macOS und Linux. Sie spielt le
 
 ### Handy als Fernbedienung
 
-- **Koppeln:** Das Handy-Symbol oben rechts in der Kopfzeile öffnet „Handy als Fernbedienung“ mit einem QR-Code und einem sechsstelligen Code (10 Minuten gültig). QR-Code mit der Handykamera scannen oder die Fernbedienungs-App öffnen und den Code eintippen. Danach bleibt das Handy gekoppelt und verbindet sich beim nächsten Öffnen von selbst.
+- **Koppeln:** Das Handy-Symbol oben rechts in der Kopfzeile öffnet „Handy als Fernbedienung“ mit zwei Schritten. Der erste QR-Code öffnet die Fernbedienungs-App auf dem Handy, damit du sie über „Zum Home-Bildschirm“ als App ablegen kannst. Im zweiten Schritt koppelst du: zweiten QR-Code mit der Handykamera scannen oder in der Fernbedienungs-App den sechsstelligen Code eintippen (10 Minuten gültig). Liegt die Fernbedienung als App auf dem Home-Bildschirm, nimm den Code, denn der QR-Code öffnet den Browser. Danach bleibt das Handy gekoppelt und verbindet sich beim nächsten Öffnen von selbst.
 - **Tasten wie auf einer Fernbedienung:** Steuerkreuz mit OK, Zurück, Programm +/−, Lautstärke (Tasten und Regler), Stumm, Vollbild, Miniplayer, Programmguide, Senderliste, letzter Sender und Ziffern. Gedrückt halten wiederholt Pfeile, Lautstärke und Programm.
 - **Auf dem Handy sichtbar:** Sender, laufende Sendung mit Fortschritt, die nächste Sendung und die Senderliste der aktiven Liste zum Antippen, mit Suche und Umschalten zwischen „Alle Sender“ und den Favoritenlisten.
 - **Direkt im WLAN:** Die Fernbedienung ist eine Web-App ([ColinTV Remote](https://github.com/CGWebDev2003/ColinTV-Remote)), die sich auf den Home-Bildschirm legen lässt. Ihr Server vermittelt nur den Verbindungsaufbau. Danach gehen Tasten, Zustand und Senderliste verschlüsselt und direkt zwischen Handy und PC (WebRTC). ColinTV fragt den Server nur, solange ein Handy gekoppelt oder der Kopplungsdialog offen ist.
@@ -63,7 +63,7 @@ ColinTV ist eine lokale Fernseh-App für Windows, macOS und Linux. Sie spielt le
 - **Verwalten:** Unter **Einstellungen › Fernbedienung** stehen alle gekoppelten Handys. Entfernen trennt das Handy sofort, es muss sich dann neu koppeln. Dort lässt sich auch die Adresse einer selbst betriebenen Fernbedienungs-App eintragen (Standard: `https://colin-tv-remote.vercel.app`).
 
 <p>
-  <img src="docs/screenshots/fernbedienung-koppeln.webp" alt="Dialog „Handy als Fernbedienung“ mit QR-Code und Zahlencode" width="64%">
+  <img src="docs/screenshots/fernbedienung-koppeln.webp" alt="Dialog „Handy als Fernbedienung“: QR-Code zum Öffnen der Fernbedienung, QR-Code zum Koppeln und Zahlencode" width="64%">
   <img src="docs/screenshots/fernbedienung-handy.webp" alt="Fernbedienung auf dem Handy: laufende Sendung, Lautstärke, Steuerkreuz und Funktionstasten" width="22%">
 </p>
 
@@ -75,23 +75,25 @@ Die Oberfläche passt sich vom schmalen Fenster bis zum großen Monitor an.
 
 ## Installation
 
-Es gibt fertige Programmdateien für Windows, macOS und Linux:
+Die Installer für Windows, macOS und Linux liegen unter [Releases](https://github.com/CGWebDev2003/ColinTV/releases/latest):
 
 | System | Datei | Datenordner |
 | --- | --- | --- |
-| Windows 10/11 (x64) | `ColinTV-<Version>-portable.exe` | `data` neben der .exe |
+| Windows 10/11 (x64) | `ColinTV-<Version>-Setup.exe` | `%APPDATA%\ColinTV\data` |
 | macOS 13 oder neuer, Apple-Chip (M1 und neuer) | `ColinTV-<Version>-arm64.dmg` | `~/Library/Application Support/ColinTV/data` |
 | macOS 13 oder neuer, Intel-Prozessor | `ColinTV-<Version>-x64.dmg` | `~/Library/Application Support/ColinTV/data` |
-| Linux (x64) | `ColinTV-<Version>-x86_64.AppImage` | `data` neben der .AppImage-Datei |
+| Linux (x64): Debian, Ubuntu, Mint | `ColinTV-<Version>-amd64.deb` | `~/.config/ColinTV/data` |
 
-Liegt keine fertige Datei für dich bereit, baust du sie mit wenigen Befehlen selbst (siehe [Selbst bauen](#selbst-bauen)).
+Du kannst die Installer auch selbst bauen (siehe [Selbst bauen](#selbst-bauen)).
 
 ### Windows
 
-1. `ColinTV-<Version>-portable.exe` an einen beliebigen Ort kopieren, zum Beispiel in einen eigenen Ordner oder auf einen USB-Stick.
-2. Doppelklicken. Es gibt keine Installation und keine Administratorrechte.
+1. `ColinTV-<Version>-Setup.exe` doppelklicken.
+2. ColinTV installiert sich ohne Rückfragen für deinen Benutzer, legt Verknüpfungen auf dem Desktop und im Startmenü an und startet. Administratorrechte brauchst du nicht.
 
-Die .exe ist nicht digital signiert. Windows SmartScreen kann deshalb beim ersten Start „Der Computer wurde durch Windows geschützt“ anzeigen. Über **Weitere Informationen → Trotzdem ausführen** startest du die App.
+Ein Update installierst du genauso: Die neue Setup.exe ersetzt die alte Version, deine Daten bleiben. Entfernen geht über **Einstellungen → Apps → Installierte Apps → ColinTV → Deinstallieren**. Der Datenordner bleibt dabei erhalten.
+
+Der Installer ist nicht digital signiert. Windows SmartScreen kann deshalb beim ersten Start „Der Computer wurde durch Windows geschützt“ anzeigen. Über **Weitere Informationen → Trotzdem ausführen** startest du ihn.
 
 ### macOS
 
@@ -122,40 +124,23 @@ Die Daten liegen in `~/Library/Application Support/ColinTV/data`. Im Finder öff
 
 ### Linux
 
-1. `ColinTV-<Version>-x86_64.AppImage` in einen eigenen Ordner legen, zum Beispiel `~/Programme/ColinTV`.
-2. Ausführbar machen und starten:
+Das .deb-Paket passt zu Debian, Ubuntu, Linux Mint und anderen Systemen mit `apt`. Im Dateimanager installierst du es per Doppelklick über die Softwareverwaltung, im Terminal so:
 
 ```bash
-chmod +x ColinTV-*-x86_64.AppImage
+sudo apt install ./ColinTV-*-amd64.deb
 ```
 
-```bash
-./ColinTV-*-x86_64.AppImage
-```
+Danach steht ColinTV im Startmenü, im Terminal startet es mit `colintv`. Ein Update installierst du genauso, entfernen geht mit `sudo apt remove colintv`. Der Datenordner `~/.config/ColinTV/data` bleibt dabei erhalten.
 
-Im Dateimanager geht das auch per Rechtsklick → **Eigenschaften → Als Programm ausführen** und anschließendem Doppelklick. Einen Eintrag im Startmenü legen Werkzeuge wie [Gear Lever](https://flathub.org/apps/it.mijorus.gearlever) oder [AppImageLauncher](https://github.com/TheAssassin/AppImageLauncher) an.
+ColinTV läuft in der Chromium-Sandbox. Das Paket richtet sie bei der Installation passend zum System ein, unter Ubuntu ab 24.04 auch das nötige AppArmor-Profil.
 
-**Startet nicht?**
+### Umstieg von der portablen Version
 
-- **Meldung zu `libfuse.so.2`:** AppImages brauchen FUSE 2. Unter Ubuntu 22.04 und Debian installierst du es mit `sudo apt install libfuse2`, unter Ubuntu ab 24.04 mit `sudo apt install libfuse2t64` und unter Fedora mit `sudo dnf install fuse-libs`. Ohne FUSE startet das AppImage auch so:
+Bis Version 1.4 gab es eine portable .exe und ein AppImage. Ihre Daten lagen im Ordner `data` direkt neben der Programmdatei. Die installierte Version liest sie dort nicht mehr. Damit Sender, Favoriten und gekoppelte Handys erhalten bleiben:
 
-  ```bash
-  ./ColinTV-*-x86_64.AppImage --appimage-extract-and-run
-  ```
-
-- **Sandbox:** ColinTV läuft in der Chromium-Sandbox. Erlaubt das System keine User-Namespaces (zum Beispiel Ubuntu ab 24.04), schaltet der Starter des AppImage die Sandbox automatisch ab, damit die App trotzdem startet. Wenn du die Sandbox behalten willst, entpackst du das AppImage und gibst dem Sandbox-Helfer die nötigen Rechte. Die Daten liegen dann in `~/.config/ColinTV/data`.
-
-  ```bash
-  ./ColinTV-*-x86_64.AppImage --appimage-extract && mv squashfs-root ColinTV
-  ```
-
-  ```bash
-  sudo chown root:root ColinTV/chrome-sandbox && sudo chmod 4755 ColinTV/chrome-sandbox
-  ```
-
-  ```bash
-  ./ColinTV/colintv
-  ```
+1. ColinTV installieren und einmal starten, dann wieder beenden.
+2. Den Inhalt des alten `data`-Ordners in den neuen Datenordner kopieren und vorhandene Dateien ersetzen. Unter Windows öffnest du ihn mit **Win + R** und `%APPDATA%\ColinTV\data`, unter Linux liegt er in `~/.config/ColinTV/data`.
+3. ColinTV starten.
 
 ### Erster Start
 
@@ -177,25 +162,35 @@ cd ColinTV
 npm install
 ```
 
-Dann für Windows:
+Dann unter Windows:
 
 ```bash
 npm run dist:win
 ```
 
-Oder für Linux:
+Oder unter Linux:
 
 ```bash
 npm run dist:linux
 ```
 
-Oder für macOS:
+Oder auf einem Mac:
 
 ```bash
 npm run dist:mac
 ```
 
-Das Ergebnis liegt im Ordner `release/`: `ColinTV-<Version>-portable.exe`, `ColinTV-<Version>-x86_64.AppImage` oder für macOS `ColinTV-<Version>-arm64.dmg` (Apple-Chip) und `ColinTV-<Version>-x64.dmg` (Intel). Der Windows-Build läuft unter Windows und unter Linux, der Linux-Build unter Linux. Der macOS-Build läuft nur auf einem Mac, weil er die Apple-Werkzeuge `hdiutil` und `codesign` braucht. Er signiert die App ad hoc, ohne Apple-Entwicklerkonto. Eine Code-Signatur mit Zertifikat und eine Notarisierung sind nicht eingerichtet.
+Das Ergebnis liegt im Ordner `release/`: `ColinTV-<Version>-Setup.exe`, `ColinTV-<Version>-amd64.deb` oder für macOS `ColinTV-<Version>-arm64.dmg` (Apple-Chip) und `ColinTV-<Version>-x64.dmg` (Intel). Jeder Installer entsteht auf seinem eigenen System. Unter Linux und macOS lässt sich der Windows-Installer nur mit installiertem [Wine](https://www.winehq.org) bauen, die .dmg nur auf einem Mac (sie braucht die Apple-Werkzeuge `hdiutil` und `codesign`). Die macOS-App ist ad hoc signiert, ohne Apple-Entwicklerkonto. Eine Code-Signatur mit Zertifikat und eine Notarisierung sind nicht eingerichtet.
+
+### Automatische Releases
+
+Du musst die Installer nicht selbst bauen. Das erledigt GitHub Actions (`.github/workflows/release.yml`) auf je einem Windows-, macOS- und Linux-Server:
+
+- **Pull Request:** Tests laufen, alle Installer werden gebaut und hängen als Download am Lauf (Reiter **Actions** → Lauf → **Artifacts**). So lassen sie sich vor dem Mergen testen. Sie bleiben 14 Tage abrufbar.
+- **Merge nach `main` mit neuer Version:** Steht in `package.json` eine Version, für die es noch keinen Release gibt, entsteht der Release `v<Version>` mit allen Installern. Der Text kommt aus dem passenden Abschnitt in `CHANGELOG.md`.
+- **Merge ohne neue Version:** Es passiert nichts.
+
+Für einen neuen Release reicht also: Version in `package.json` erhöhen, Abschnitt in `CHANGELOG.md` schreiben, Pull Request mergen.
 
 ## Bedienung
 
@@ -318,14 +313,13 @@ Andere Player wie VLC überlesen die `#COLINTV-FALLBACK`-Zeilen und spielen die 
 
 ## Datenordner
 
-| Variante | Ort |
+| System | Ort |
 | --- | --- |
-| Portable .exe (Windows) | Ordner `data` direkt neben der .exe |
-| AppImage (Linux) | Ordner `data` direkt neben der .AppImage-Datei |
-| App aus der .dmg (macOS) | `~/Library/Application Support/ColinTV/data` |
-| Ausgepackte App / Entwicklung | Windows: `%APPDATA%\ColinTV\data`, macOS: `~/Library/Application Support/ColinTV/data`, Linux: `~/.config/ColinTV/data` |
+| Windows | `%APPDATA%\ColinTV\data` |
+| macOS | `~/Library/Application Support/ColinTV/data` |
+| Linux | `~/.config/ColinTV/data` |
 
-Unter macOS liegt der Ordner nicht neben der App, weil daneben meist der Ordner Programme ist und eine frisch geladene App von einem schreibgeschützten Ort startet. Ist der Ordner neben der Programmdatei nicht beschreibbar, zum Beispiel auf einem schreibgeschützten Stick, nutzt ColinTV automatisch den Ordner aus der letzten Zeile. Den tatsächlich verwendeten Pfad zeigt **Einstellungen › Info**.
+Das gilt für die installierte App, die ausgepackte App und die Entwicklung. Die Daten liegen im Benutzerprofil und nicht neben dem Programm, weil die Installer das Programm in einen Ordner legen, in den es nicht schreiben soll. Ein Update oder Deinstallieren lässt sie unberührt. Den tatsächlich verwendeten Pfad zeigt **Einstellungen › Info**.
 
 Inhalt:
 
@@ -370,8 +364,8 @@ npm run dev
 | `npm test` | Unit-Tests (Vitest) |
 | `npm run e2e` | baut und startet End-to-End-Tests mit Playwright (`_electron`); unter Linux ohne Display automatisch über `xvfb-run` |
 | `npm run typecheck` / `npm run lint` | TypeScript (strict) und ESLint |
-| `npm run dist:win` | portable Windows-.exe nach `release/` |
-| `npm run dist:linux` | Linux-AppImage nach `release/` |
+| `npm run dist:win` | Windows-Installer (Setup.exe) nach `release/` |
+| `npm run dist:linux` | Linux-Installer (.deb) nach `release/` |
 | `npm run dist:mac` | macOS-.dmg für Apple-Chip (arm64) und Intel (x64) nach `release/`, nur auf einem Mac |
 | `npm run dist:dir` | ausgepackte App für das aktuelle System nach `release/` |
 | `npm run fallback` | Fallback-Liste bauen (siehe oben) |
@@ -400,10 +394,10 @@ npm run dist:dir && xvfb-run -a node tests/e2e/packaged.mjs
 ```
 
 ```bash
-npm run dist:linux && xvfb-run -a node tests/e2e/packaged.mjs appimage
+npm run dist:linux && xvfb-run -a node tests/e2e/packaged.mjs deb
 ```
 
-Der erste Test startet die ausgepackte App wie die portable .exe, der zweite das AppImage aus einem eigenen Ordner.
+Der erste Test startet die ausgepackte App, der zweite das Programm aus dem .deb-Paket. Beide prüfen, dass die Daten im Benutzerprofil landen (im Test in einem leeren Ordner über `XDG_CONFIG_HOME`).
 
 ### Screenshots neu erzeugen
 

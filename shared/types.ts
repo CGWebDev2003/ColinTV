@@ -140,11 +140,20 @@ export interface RemoteDevice {
   lastSeenAt: string | null;
 }
 
-/** Laufende Kopplung: Zahlencode und QR-Code (als SVG-Pfad in Modulen, Kantenlänge `size`). */
+/** QR-Code als SVG-Pfad in Modulen, Kantenlänge `size` (ohne Rand). */
+export interface QrCodeData {
+  size: number;
+  path: string;
+}
+
+/** Laufende Kopplung: Zahlencode, Kopplungs-QR-Code und QR-Code der Fernbedienungs-App selbst. */
 export interface RemotePairing {
   code: string;
   url: string;
-  qr: { size: number; path: string };
+  qr: QrCodeData;
+  /** Adresse der Fernbedienungs-App ohne Kopplungsdaten, zum Öffnen und Installieren auf dem Handy */
+  appUrl: string;
+  appQr: QrCodeData;
   /** Ablaufzeit in ms seit 1970 (Uhr des Rechners) */
   expiresAt: number;
 }

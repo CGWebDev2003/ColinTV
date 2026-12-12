@@ -73,6 +73,10 @@ describe('RemoteService', () => {
     expect(h.calls[0]).toMatchObject({ url: `${BASE}/api/pairings`, method: 'POST', body: { room: h.service.room } });
     expect(parsePairingHash(new URL(pairing.url).hash)).toEqual({ room: h.service.room, code: '482913' });
     expect(pairing.qr.size).toBeGreaterThan(20);
+    expect(pairing.appUrl).toBe(`${BASE}/`);
+    expect(pairing.appQr.size).toBeGreaterThan(20);
+    expect(pairing.appQr.path).not.toBe(pairing.qr.path);
+    expect(h.service.status().pairing?.appUrl).toBe(`${BASE}/`);
     expect(h.service.status().pairing?.code).toBe('482913');
   });
 

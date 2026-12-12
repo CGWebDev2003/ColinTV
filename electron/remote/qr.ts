@@ -1,7 +1,8 @@
 import { encode } from 'uqr';
+import type { QrCodeData } from '../../shared/types';
 
 /** QR-Code als SVG-Pfad: ein Rechteck pro waagrechter Folge dunkler Module, Kantenlänge `size` Module (ohne Rand). */
-export function qrPath(text: string): { size: number; path: string } {
+export function qrPath(text: string): QrCodeData {
   const { data, size } = encode(text, { ecc: 'M', border: 0 });
   const parts: string[] = [];
   data.forEach((row, y) => {

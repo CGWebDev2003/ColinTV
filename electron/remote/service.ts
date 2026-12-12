@@ -149,7 +149,7 @@ export class RemoteService {
       serverUrl: this.deps.serverUrl() ?? DEFAULT_REMOTE_URL,
       devices: this.file.devices.map(({ id, name, pairedAt, lastSeenAt }) => ({ id, name, pairedAt, lastSeenAt })),
       connected: [...this.connected],
-      pairing: p ? { code: p.code, url: p.url, qr: p.qr, expiresAt: p.expiresAt } : null,
+      pairing: p ? { code: p.code, url: p.url, qr: p.qr, appUrl: p.appUrl, appQr: p.appQr, expiresAt: p.expiresAt } : null,
       lastPaired: this.lastPaired,
       error: this.error,
     };
@@ -201,13 +201,14 @@ export class RemoteService {
     }
     const url = pairingUrl(base, this.file.room, body.code);
     const expiresAt = this.deps.now() + Math.min(Math.max(body.ttl, 30), 3600) * 1000;
-    this.pairing = { code: body.code, url, qr: qrPath(url), expiresAt, attempts: 0 };
+    const appUrl = `${base}/`;
+    this.pairing = { code: body.code, url, qr: qrPath(url), appUrl, appQr: qrPath(appUrl), expiresAt, attempts: 0 };
     this.lastPaired = null;
     this.error = null;
     this.fastUntil = expiresAt;
     this.emit();
     this.schedule(0);
-    return { code: body.code, url, qr: this.pairing.qr, expiresAt };
+    return { code: body.code, url, qr: this.pairing.qr, appUrl, appQr: this.pairing.appQr, expiresAt };
   }
 
   /** Beendet die laufende Kopplung; der Code verfällt auch beim Server. */
