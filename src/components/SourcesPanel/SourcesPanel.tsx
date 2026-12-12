@@ -12,7 +12,13 @@ function describeResult(result: ImportResult): string {
   return `${result.added} neue Sender importiert${result.removed ? `, ${result.removed} entfernt` : ''}.`;
 }
 
-function SourceCard({ source, channelCount }: { source: Source; channelCount: number }): ReactElement {
+interface SourceCounts {
+  channels: number;
+  /** Sender mit mindestens einer Ausweich-Adresse (#COLINTV-FALLBACK) */
+  withFallbacks: number;
+}
+
+function SourceCard({ source, count }: { source: Source; count: SourceCounts }): ReactElement {
   const { notify } = useApp();
   const [reloading, setReloading] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -51,7 +57,8 @@ function SourceCard({ source, channelCount }: { source: Source; channelCount: nu
           </p>
         ) : (
           <p className={styles.meta}>
-            {channelCount} Sender
+            {count.channels} Sender
+            {count.withFallbacks > 0 && ` · ${count.withFallbacks} mit Ausweich-Adressen`}
             {source.lastLoadedAt ? ` · geladen am ${formatDateTime(source.lastLoadedAt)}` : ' · wird geladen …'}
           </p>
         )}
@@ -103,8 +110,11 @@ export function SourcesPanel(): ReactElement {
   };
 
   const sources = snapshot?.sources ?? [];
-  const counts = new Map<string, number>();
-  for (const c of snapshot?.channels ?? []) counts.set(c.sourceId, (counts.get(c.sourceId) ?? 0) + 1);
+  const counts = new Map<string, SourceCounts>();
+  for (const c of snapshot?.channels ?? []) {
+    const prev = counts.get(c.sourceId) ?? { channels: 0, withFallbacks: 0 };
+    counts.set(c.sourceId, { channels: prev.channels + 1, withFallbacks: prev.withFallbacks + (c.fallbacks.length > 0 ? 1 : 0) });
+  }
 
   return (
     <div className={styles.panel}>
@@ -132,7 +142,7 @@ export function SourcesPanel(): ReactElement {
         ) : (
           <ul className={styles.cards}>
             {sources.map((s) => (
-              <SourceCard key={s.id} source={s} channelCount={counts.get(s.id) ?? 0} />
+              <SourceCard key={s.id} source={s} count={counts.get(s.id) ?? { channels: 0, withFallbacks: 0 }} />
             ))}
           </ul>
         )}

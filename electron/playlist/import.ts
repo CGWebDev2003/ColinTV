@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { normalizeName } from '../../shared/epg-match';
 import { isBareIpUrl } from '../../shared/net';
 import { renumber } from '../../shared/numbering';
+import { cleanFallbacks, validPreferredUrl } from '../../shared/streams';
 import type { Channel, M3uEntry } from '../../shared/types';
 
 /** Stabile Sender-ID aus Quelle, tvg-id und Name; Duplikate erhalten -2, -3, … */
@@ -38,19 +39,24 @@ function countBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
  * Quelle sie umbenennt (z. B. „(720p)“ → „(1080p)“): Nach der exakten ID werden übrige Einträge
  * über eine eindeutige tvg-id, Stream-Adresse oder den bereinigten Namen wiedererkannt.
  * Neue Sender werden hinten angehängt, neue Einträge mit nackter IP-Adresse ausgeblendet und ganz ans Ende gestellt.
+ * Ausweich-Adressen werden übernommen (siehe cleanFallbacks); eine gemerkte Adresse bleibt nur, solange sie noch dazugehört.
  */
 export function mergeChannels(existing: readonly Channel[], sourceId: string, entries: readonly M3uEntry[]): MergeResult {
   const byId = new Map(existing.filter((c) => c.sourceId === sourceId).map((c) => [c.id, c]));
   const seen = new Map<string, number>();
   const kept: Channel[] = [];
-  let pending: { id: string; data: Omit<Channel, 'id' | 'sourceId' | 'number' | 'hidden' | 'hiddenReason' | 'status' | 'epgOverride'> }[] = [];
+  let pending: { id: string; data: Omit<Channel, 'id' | 'sourceId' | 'number' | 'hidden' | 'hiddenReason' | 'status' | 'epgOverride' | 'preferredUrl'> }[] = [];
+  const update = (prev: Channel, data: (typeof pending)[number]['data']): Channel => {
+    const next = { ...prev, ...data };
+    return { ...next, preferredUrl: validPreferredUrl(next, prev.preferredUrl) };
+  };
 
   for (const e of entries) {
     const id = channelId(sourceId, e, seen);
-    const data = { name: e.name, tvgId: e.tvgId, tvgName: e.tvgName, logo: e.tvgLogo, group: e.groupTitle, url: e.url, headers: e.headers };
+    const data = { name: e.name, tvgId: e.tvgId, tvgName: e.tvgName, logo: e.tvgLogo, group: e.groupTitle, url: e.url, headers: e.headers, fallbacks: cleanFallbacks(e.url, e.fallbacks) };
     const prev = byId.get(id);
     if (prev) {
-      kept.push({ ...prev, ...data });
+      kept.push(update(prev, data));
       byId.delete(id);
     } else {
       pending.push({ id, data });
@@ -67,7 +73,7 @@ export function mergeChannels(existing: readonly Channel[], sourceId: string, en
       const k = key(p.data);
       const prev = oldByKey.get(k);
       if (!k || !prev || oldCounts.get(k) !== 1 || newCounts.get(k) !== 1) return true;
-      kept.push({ ...prev, ...p.data });
+      kept.push(update(prev, p.data));
       byId.delete(prev.id);
       return false;
     });
@@ -77,7 +83,7 @@ export function mergeChannels(existing: readonly Channel[], sourceId: string, en
   const freshHidden: Channel[] = [];
   for (const { id, data } of pending) {
     const hide = isBareIpUrl(data.url);
-    const ch: Channel = { id, sourceId, ...data, number: 0, hidden: hide, hiddenReason: hide ? 'ip' : null, status: 'unknown', epgOverride: null };
+    const ch: Channel = { id, sourceId, ...data, preferredUrl: null, number: 0, hidden: hide, hiddenReason: hide ? 'ip' : null, status: 'unknown', epgOverride: null };
     (hide ? freshHidden : fresh).push(ch);
   }
 

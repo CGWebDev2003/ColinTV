@@ -120,3 +120,29 @@ describe('mergeChannels', () => {
     expect(channels.map((c) => [c.sourceId, c.name, c.number])).toEqual([['s2', 'Lokal', 1], ['s1', 'ZDF', 2]]);
   });
 });
+
+describe('mergeChannels with fallback addresses', () => {
+  const alt = (url: string): { url: string; headers: Record<string, never> } => ({ url, headers: {} });
+  const zdf = (fallbacks: string[], url = 'https://zdf.example/live.m3u8'): ReturnType<typeof entry> =>
+    entry('ZDF', { url, fallbacks: fallbacks.map(alt) });
+
+  it('takes over cleaned fallbacks and starts without a remembered address', () => {
+    const { channels } = mergeChannels([], 's1', [zdf(['https://alt.example/zdf.m3u8', 'http://10.0.0.1/zdf.m3u8', 'https://zdf.example/live.m3u8'])]);
+    expect(channels[0]).toMatchObject({ fallbacks: [alt('https://alt.example/zdf.m3u8')], preferredUrl: null });
+  });
+
+  it('keeps the remembered address on reload while it still belongs to the channel', () => {
+    const first = mergeChannels([], 's1', [zdf(['https://alt1.example/z.m3u8', 'https://alt2.example/z.m3u8'])]).channels;
+    const remembered = first.map((c) => ({ ...c, preferredUrl: 'https://alt2.example/z.m3u8' }));
+    const reordered = mergeChannels(remembered, 's1', [zdf(['https://alt2.example/z.m3u8', 'https://alt3.example/z.m3u8'])]).channels;
+    expect(reordered[0]).toMatchObject({ id: first[0]?.id, preferredUrl: 'https://alt2.example/z.m3u8' });
+    const dropped = mergeChannels(remembered, 's1', [zdf(['https://alt3.example/z.m3u8'])]).channels;
+    expect(dropped[0]).toMatchObject({ id: first[0]?.id, preferredUrl: null, fallbacks: [alt('https://alt3.example/z.m3u8')] });
+  });
+
+  it('forgets the remembered address when it became the main address', () => {
+    const first = mergeChannels([], 's1', [zdf(['https://alt.example/z.m3u8'])]).channels.map((c) => ({ ...c, preferredUrl: 'https://alt.example/z.m3u8' }));
+    const { channels } = mergeChannels(first, 's1', [zdf(['https://zdf.example/live.m3u8'], 'https://alt.example/z.m3u8')]);
+    expect(channels[0]).toMatchObject({ url: 'https://alt.example/z.m3u8', fallbacks: [alt('https://zdf.example/live.m3u8')], preferredUrl: null });
+  });
+});

@@ -19,6 +19,7 @@ describe('parseM3u', () => {
         tvgLogo: 'https://logo.example/3sat.png',
         groupTitle: 'General',
         headers: {},
+        fallbacks: [],
       },
     ]);
   });

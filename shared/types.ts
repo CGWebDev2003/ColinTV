@@ -5,6 +5,12 @@ export interface StreamHeaders {
   userAgent?: string;
 }
 
+/** Eine Stream-Adresse mit den Headern, die ihr Server erwartet. */
+export interface StreamVariant {
+  url: string;
+  headers: StreamHeaders;
+}
+
 export interface M3uEntry {
   name: string;
   url: string;
@@ -13,6 +19,8 @@ export interface M3uEntry {
   tvgLogo: string;
   groupTitle: string;
   headers: StreamHeaders;
+  /** Ausweich-Adressen aus #COLINTV-FALLBACK-Zeilen, in Rangfolge */
+  fallbacks: StreamVariant[];
 }
 
 export interface Source {
@@ -38,6 +46,10 @@ export interface Channel {
   group: string;
   url: string;
   headers: StreamHeaders;
+  /** Ausweich-Adressen in Rangfolge; der Player wechselt dorthin, wenn die Hauptadresse ausfällt. */
+  fallbacks: StreamVariant[];
+  /** Adresse, die zuletzt lief, wenn es nicht die Hauptadresse war; wird beim nächsten Start zuerst versucht. */
+  preferredUrl: string | null;
   /** Senderplatz, eindeutig, 1..n */
   number: number;
   hidden: boolean;
@@ -46,6 +58,9 @@ export interface Channel {
   /** Manuelle EPG-Zuordnung (XMLTV-Kanal-ID); null = automatisch */
   epgOverride: string | null;
 }
+
+/** Sender, wie er in channels.json steht: Dateien vor Version 1.1 kennen fallbacks und preferredUrl noch nicht. */
+export type StoredChannel = Omit<Channel, 'fallbacks' | 'preferredUrl'> & Partial<Pick<Channel, 'fallbacks' | 'preferredUrl'>>;
 
 export interface FavoriteList {
   id: string;

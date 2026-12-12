@@ -14,6 +14,8 @@ export interface ColinApi {
     move(id: string, position: number): Promise<void>;
     setHidden(id: string, hidden: boolean): Promise<void>;
     setStatus(id: string, status: ChannelStatus): Promise<void>;
+    /** Meldet die Adresse, die gerade läuft: Der Sender gilt als erreichbar, eine Ausweich-Adresse wird für den nächsten Start gemerkt. */
+    markPlaying(id: string, url: string): Promise<void>;
     setEpgOverride(id: string, epgId: string | null): Promise<void>;
   };
   favorites: {
@@ -24,7 +26,8 @@ export interface ColinApi {
     move(listId: string, channelId: string, index: number): Promise<void>;
   };
   player: {
-    prepare(channelId: string): Promise<void>;
+    /** Setzt Referer und User-Agent der Adresse, die der Player gleich lädt. */
+    prepare(channelId: string, url: string): Promise<void>;
   };
   state: {
     update(patch: Partial<AppStateFile>): Promise<void>;
@@ -55,6 +58,7 @@ export const IPC = {
   channelsMove: 'colintv:channels:move',
   channelsSetHidden: 'colintv:channels:setHidden',
   channelsSetStatus: 'colintv:channels:setStatus',
+  channelsMarkPlaying: 'colintv:channels:markPlaying',
   channelsSetEpgOverride: 'colintv:channels:setEpgOverride',
   favoritesCreate: 'colintv:favorites:create',
   favoritesRename: 'colintv:favorites:rename',
