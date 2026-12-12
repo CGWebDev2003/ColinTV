@@ -32,6 +32,10 @@
   --color-accent-gradient: linear-gradient(135deg, #19d3ff 0%, #1f7bff 55%, #2b4dff 100%);
   --color-focus: #6fd8ff;
 
+  /* Farben – QR-Code: dunkel auf hell, unabhängig vom Theme, damit jede Kamera ihn liest */
+  --color-qr-dark: #04101f;
+  --color-qr-light: #ffffff;
+
   /* Farben – Status */
   --color-success: #35d39a;
   --color-warning: #ffb547;
@@ -72,6 +76,7 @@
   --size-guide-header: 40px;
   --size-shortcut-card: 18rem;
   --size-shortcut-keys: 7.5rem;
+  --size-qr: clamp(176px, 46vw, 232px);
   --guide-px-per-min: 4px;
 
   /* Radien */

@@ -2,9 +2,12 @@ import { BrowserWindow, dialog, ipcMain } from 'electron';
 import path from 'node:path';
 import { IPC } from '../shared/api';
 import { allStreams } from '../shared/streams';
-import type { ImportResult, Snapshot } from '../shared/types';
+import { isPairAuth, isRemoteKey } from '../shared/remote-protocol';
+import type { ImportResult, RemoteAuthResult, Snapshot } from '../shared/types';
 import type { EpgService } from './epg/service';
 import type { MiniPlayerWindow } from './mini/window';
+import { KEY_CODES } from './remote/keys';
+import type { RemoteService } from './remote/service';
 import type { AppRepository } from './repo';
 import type { StreamHeaderHooks } from './streams/headers';
 import { bool, httpUrl, num, settingsPatch, statePatch, status, str, strOrNull } from './validate';
@@ -17,11 +20,12 @@ export interface IpcDeps {
   epg: EpgService;
   streams: StreamHeaderHooks;
   mini: MiniPlayerWindow;
+  remote: RemoteService;
   snapshot: () => Snapshot;
   window: () => BrowserWindow | null;
 }
 
-export function registerIpc({ repo, epg, streams, mini, snapshot, window }: IpcDeps): void {
+export function registerIpc({ repo, epg, streams, mini, remote, snapshot, window }: IpcDeps): void {
   ipcMain.handle(IPC.getSnapshot, () => snapshot());
 
   ipcMain.handle(IPC.sourcesAddUrl, async (_e, url: unknown, name: unknown): Promise<ImportResult> => {
@@ -81,4 +85,28 @@ export function registerIpc({ repo, epg, streams, mini, snapshot, window }: IpcD
   ipcMain.handle(IPC.epgRefresh, () => epg.refresh());
   ipcMain.handle(IPC.epgChannels, () => epg.channels());
   ipcMain.handle(IPC.epgAssignments, () => epg.assignments());
+
+  ipcMain.handle(IPC.remoteStartPairing, () => remote.startPairing());
+  ipcMain.handle(IPC.remoteCancelPairing, () => remote.cancelPairing());
+  ipcMain.handle(IPC.remoteRemoveDevice, (_e, id: unknown) => remote.removeDevice(str(id, 64)));
+  ipcMain.handle(IPC.remoteAnswer, (_e, to: unknown, id: unknown, sdp: unknown) => remote.sendAnswer(str(to, 64), str(id, 64), str(sdp, 12_000)));
+  ipcMain.handle(IPC.remoteReject, (_e, to: unknown, id: unknown, reason: unknown) =>
+    remote.reject(str(to, 64), str(id, 64), reason === 'busy' ? 'busy' : 'invalid'),
+  );
+  ipcMain.handle(IPC.remoteAuthenticate, (_e, auth: unknown, device: unknown): Promise<RemoteAuthResult> => {
+    if (!isPairAuth(auth)) throw new Error('Ungültige Eingabe');
+    return remote.authenticate(auth, str(device, 200));
+  });
+  ipcMain.handle(IPC.remoteSetConnected, (_e, ids: unknown) => {
+    if (!Array.isArray(ids) || ids.length > 50) throw new Error('Ungültige Eingabe');
+    remote.setConnected(ids.map((id) => str(id, 64)));
+  });
+  ipcMain.handle(IPC.remoteKey, (_e, key: unknown) => {
+    if (!isRemoteKey(key)) throw new Error('Ungültige Eingabe');
+    const contents = window()?.webContents;
+    if (!contents) return;
+    // Echte Eingabe-Ereignisse: Der Renderer behandelt sie wie die Tastatur, und Vollbild ist erlaubt.
+    contents.sendInputEvent({ type: 'keyDown', keyCode: KEY_CODES[key] });
+    contents.sendInputEvent({ type: 'keyUp', keyCode: KEY_CODES[key] });
+  });
 }

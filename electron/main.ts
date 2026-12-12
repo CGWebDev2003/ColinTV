@@ -1,4 +1,5 @@
 import { app, BrowserWindow, net, protocol, session } from 'electron';
+import os from 'node:os';
 import path from 'node:path';
 import { LOGO_SCHEME, parseLogoRequest } from '../shared/logo';
 import type { Snapshot } from '../shared/types';
@@ -8,12 +9,17 @@ import { LogoCache } from './logos/cache';
 import { MiniPlayerWindow } from './mini/window';
 import { ensureWritableDataDir, resolveDataDir } from './paths';
 import { createFetchStream, createFetchText } from './playlist/fetch';
+import { RemoteService } from './remote/service';
 import { AppRepository } from './repo';
 import { StreamHeaderHooks } from './streams/headers';
 import { IPC } from '../shared/api';
 import { createMainWindow } from './window';
 
 protocol.registerSchemesAsPrivileged([{ scheme: LOGO_SCHEME, privileges: { standard: true, secure: true } }]);
+
+// Fernbedienung (WebRTC): echte LAN-Adressen statt mDNS-Namen anbieten, damit Handys im selben WLAN
+// ColinTV auch dann direkt erreichen, wenn das Netz keine mDNS-Auflösung erlaubt.
+app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 
 // Manche Stream-Server lehnen den Electron-User-Agent ab: wie ein normaler Chrome auftreten.
 app.userAgentFallback = app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ colintv\/\S+/i, '');
@@ -49,7 +55,16 @@ async function start(): Promise<void> {
   });
   await epg.init();
 
-  const snapshot = (): Snapshot => ({ ...repo.snapshot(), epg: epg.status(), dataDir, version: app.getVersion() });
+  const remote = new RemoteService({
+    dataDir,
+    fetch: fetchFn,
+    now: () => Date.now(),
+    serverUrl: () => repo.snapshot().settings.remoteUrl,
+    tvName: () => os.hostname() || 'ColinTV',
+  });
+  await remote.init();
+
+  const snapshot = (): Snapshot => ({ ...repo.snapshot(), epg: epg.status(), remote: remote.status(), dataDir, version: app.getVersion() });
 
   const devOrigin = devServerUrl ? new URL(devServerUrl).origin : null;
   const streams = new StreamHeaderHooks((url) => devOrigin !== null && url.startsWith(devOrigin));
@@ -69,7 +84,7 @@ async function start(): Promise<void> {
     saveBounds: (miniBounds) => void repo.updateState({ miniBounds }).catch(() => undefined),
   });
 
-  registerIpc({ repo, epg, streams, mini, snapshot, window: () => mainWindow });
+  registerIpc({ repo, epg, streams, mini, remote, snapshot, window: () => mainWindow });
 
   let pushTimer: NodeJS.Timeout | null = null;
   const pushSnapshot = (): void => {
@@ -82,13 +97,20 @@ async function start(): Promise<void> {
   repo.onChange(() => {
     pushSnapshot();
     void epg.sync();
+    remote.wake();
   });
   epg.onChange(pushSnapshot);
+  remote.onChange(pushSnapshot);
+  remote.onOffer((offer) => mainWindow?.webContents.send(IPC.remoteOffer, offer));
+  remote.onRevoke((deviceId) => mainWindow?.webContents.send(IPC.remoteRevoke, deviceId));
 
   mainWindow = createMainWindow();
   mainWindow.on('closed', () => {
     mainWindow = null;
+    remote.stop();
   });
+  // Angebote erst abholen, wenn der Renderer sie annehmen kann.
+  mainWindow.webContents.once('did-finish-load', () => remote.start());
 
   // EPG erst starten, wenn die Sender stehen: sonst würde ohne Senderliste geladen.
   void repo

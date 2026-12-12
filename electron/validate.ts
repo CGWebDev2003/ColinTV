@@ -57,5 +57,6 @@ export function settingsPatch(v: unknown): Partial<Settings> {
   const out: Partial<Settings> = {};
   if (v.epgUrl !== undefined) out.epgUrl = httpUrl(v.epgUrl);
   if (v.osdSeconds !== undefined) out.osdSeconds = Math.min(Math.max(Math.round(num(v.osdSeconds)), 1), 15);
+  if (v.remoteUrl !== undefined) out.remoteUrl = httpUrl(v.remoteUrl).replace(/\/+$/, '');
   return out;
 }

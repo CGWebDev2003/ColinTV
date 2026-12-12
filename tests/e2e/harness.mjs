@@ -48,7 +48,9 @@ export async function startServer(extraRoutes = {}, port = 0) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', 'http://localhost');
     requests.push({ path: url.pathname, referer: req.headers.referer ?? null, ua: req.headers['user-agent'] ?? null });
-    const extra = extraRoutes[url.pathname];
+    // Schlüssel mit * am Ende gelten für alle Pfade mit diesem Anfang (z. B. '/api/mailbox/*').
+    const prefix = Object.keys(extraRoutes).find((k) => k.endsWith('*') && url.pathname.startsWith(k.slice(0, -1)));
+    const extra = extraRoutes[url.pathname] ?? (prefix ? extraRoutes[prefix] : undefined);
     if (extra) return extra(req, res, base);
     let file = null;
     if (url.pathname.startsWith('/hls/')) file = path.join(hlsDir, path.basename(url.pathname));
