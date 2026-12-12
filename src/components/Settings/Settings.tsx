@@ -1,13 +1,17 @@
 import { useState, type ReactElement } from 'react';
+import { ChannelsPanel } from '../ChannelsPanel/ChannelsPanel';
+import { FavoritesPanel } from '../FavoritesPanel/FavoritesPanel';
 import { IconButton } from '../IconButton/IconButton';
 import { Icon, type IconName } from '../Icon/Icon';
 import { InfoPanel } from '../InfoPanel/InfoPanel';
 import { SourcesPanel } from '../SourcesPanel/SourcesPanel';
 import styles from './Settings.module.css';
 
-type Tab = 'sources' | 'info';
+type Tab = 'channels' | 'favorites' | 'sources' | 'info';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'channels', label: 'Sender', icon: 'list' },
+  { id: 'favorites', label: 'Favoriten', icon: 'star' },
   { id: 'sources', label: 'Quellen', icon: 'link' },
   { id: 'info', label: 'Info', icon: 'info' },
 ];
@@ -17,7 +21,7 @@ export interface SettingsProps {
 }
 
 export default function Settings({ onClose }: SettingsProps): ReactElement {
-  const [tab, setTab] = useState<Tab>('sources');
+  const [tab, setTab] = useState<Tab>('channels');
   const active = TABS.find((t) => t.id === tab) ?? TABS[0];
   return (
     <div className={styles.settings} role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -36,11 +40,13 @@ export default function Settings({ onClose }: SettingsProps): ReactElement {
             </button>
           ))}
         </nav>
-        <main className={styles.content}>
+        <div className={styles.content}>
           <h2 className={styles.sectionTitle}>{active?.label}</h2>
+          {tab === 'channels' && <ChannelsPanel />}
+          {tab === 'favorites' && <FavoritesPanel />}
           {tab === 'sources' && <SourcesPanel />}
           {tab === 'info' && <InfoPanel />}
-        </main>
+        </div>
       </div>
     </div>
   );

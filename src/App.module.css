@@ -22,8 +22,13 @@
 
 .app {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   height: 100%;
+}
+
+.background {
+  display: contents;
 }
 
 .app[data-fullscreen='true'] {
@@ -32,6 +37,7 @@
 
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   min-height: 0;
 }
@@ -56,7 +62,7 @@
 
 @media (--bp-lg) {
   .stage {
-    grid-template-columns: var(--size-sidebar) 1fr;
+    grid-template-columns: var(--size-sidebar) minmax(0, 1fr);
     grid-template-rows: 1fr;
     grid-template-areas: 'sidebar player';
   }

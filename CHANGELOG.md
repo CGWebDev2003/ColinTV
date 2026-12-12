@@ -4,6 +4,22 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-12
+
+### Added
+- Senderplätze frei belegen: Sender per Drag & Drop am Griff verschieben, Wunschnummer eintippen oder mit Alt + ↑/↓ verschieben (Einstellungen › Sender).
+- Sender ein- und ausblenden, mit Suche und Filtern (Alle, Sichtbar, Ausgeblendet, Offline); per IP-Adresse ausgeblendete Sender sind gekennzeichnet.
+- Favoritenlisten: Stern in der Senderliste (legt beim ersten Mal „Favoriten“ an), Listen anlegen, umbenennen, löschen, befüllen und per Drag & Drop sortieren (Einstellungen › Favoriten).
+- Listenwahl in der Kopfzeile; Umschalten bleibt innerhalb der gewählten Liste.
+
+### Changed
+- Einstellungen öffnen mit dem Reiter „Sender“; der Hintergrund ist bei offenem Dialog nicht bedienbar (inert).
+- Auf schmalen Fenstern rückt die Listenwahl in eine eigene Zeile unter die Kopfzeile.
+- `npm run e2e` baut die App vor den Tests neu.
+
+### Fixed
+- Kein horizontaler Überlauf mehr bei 375 px, wenn Favoritenlisten vorhanden sind.
+
 ## [0.1.0] – 2026-12-12
 
 ### Added

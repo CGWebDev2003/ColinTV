@@ -1,5 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import type { Channel, Snapshot } from '../../shared/types';
+import { ALL_CHANNELS } from '../../shared/defaults';
+import type { Channel, FavoriteList, Snapshot } from '../../shared/types';
+import { neighbour, visibleChannels } from '../lib/zap';
 
 export type View = 'tv' | 'guide' | 'settings';
 export type ToastKind = 'info' | 'success' | 'error';
@@ -13,6 +15,12 @@ export interface Toast {
 export interface AppContextValue {
   snapshot: Snapshot | null;
   current: Channel | null;
+  /** Sichtbare Sender der aktiven Liste in Anzeigereihenfolge */
+  list: Channel[];
+  activeList: FavoriteList | null;
+  setActiveList: (id: string) => void;
+  zapBy: (delta: 1 | -1) => void;
+  playPrevious: () => void;
   view: View;
   setView: (view: View) => void;
   play: (id: string) => void;
@@ -107,9 +115,41 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
 
   const current = useMemo(() => snapshot?.channels.find((c) => c.id === effectiveId) ?? null, [snapshot, effectiveId]);
 
+  const activeListId = snapshot?.state.activeListId ?? ALL_CHANNELS;
+  const activeList = useMemo(() => snapshot?.favorites.find((f) => f.id === activeListId) ?? null, [snapshot, activeListId]);
+  const list = useMemo(
+    () => (snapshot ? visibleChannels(snapshot.channels, snapshot.favorites, activeListId) : []),
+    [snapshot, activeListId],
+  );
+
+  const setActiveList = useCallback((id: string) => void api().state.update({ activeListId: id }), []);
+
+  const listRef = useRef(list);
+  useEffect(() => {
+    listRef.current = list;
+  }, [list]);
+
+  const zapBy = useCallback(
+    (delta: 1 | -1) => {
+      const next = neighbour(listRef.current, currentRef.current, delta);
+      if (next) play(next.id);
+    },
+    [play],
+  );
+
+  const previousRef = useRef<string | null>(null);
+  useEffect(() => {
+    previousRef.current = snapshot?.state.previousChannelId ?? null;
+  }, [snapshot]);
+
+  const playPrevious = useCallback(() => {
+    const prev = previousRef.current;
+    if (prev) play(prev);
+  }, [play]);
+
   const value = useMemo<AppContextValue>(
-    () => ({ snapshot, current, view, setView, play, volume, muted, setVolume, toggleMute, toasts, notify, dismissToast }),
-    [snapshot, current, view, play, volume, muted, setVolume, toggleMute, toasts, notify, dismissToast],
+    () => ({ snapshot, current, list, activeList, setActiveList, zapBy, playPrevious, view, setView, play, volume, muted, setVolume, toggleMute, toasts, notify, dismissToast }),
+    [snapshot, current, list, activeList, setActiveList, zapBy, playPrevious, view, play, volume, muted, setVolume, toggleMute, toasts, notify, dismissToast],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

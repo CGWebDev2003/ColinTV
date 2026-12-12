@@ -20,7 +20,7 @@ let failed = 0;
 for (const file of files) {
   const mod = await import(pathToFileURL(path.join(here, file)).href);
   for (const [name, fn] of Object.entries(mod.tests ?? {})) {
-    if (filter && !name.includes(filter)) continue;
+    if (filter && !`${file} › ${name}`.includes(filter)) continue;
     const started = Date.now();
     try {
       await fn();

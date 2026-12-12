@@ -1,5 +1,6 @@
 .topBar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
@@ -16,19 +17,35 @@
 
 .center {
   display: flex;
-  flex: 1;
-  justify-content: center;
+  flex: 1 0 100%;
+  order: 3;
   min-width: 0;
+}
+
+.center:empty {
+  display: none;
 }
 
 .actions {
   display: flex;
   gap: var(--space-1);
   flex: none;
+  margin-inline-start: auto;
 }
 
 @media (--bp-md) {
   .topBar {
+    flex-wrap: nowrap;
     padding: var(--space-3) var(--space-5);
+  }
+
+  .center {
+    flex: 1 1 auto;
+    order: 0;
+    justify-content: safe center;
+  }
+
+  .actions {
+    margin-inline-start: 0;
   }
 }

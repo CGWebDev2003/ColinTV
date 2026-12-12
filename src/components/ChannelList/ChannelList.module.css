@@ -14,7 +14,10 @@
 }
 
 .title {
+  overflow: hidden;
   font-size: var(--text-lg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .count {

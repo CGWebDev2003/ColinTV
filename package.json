@@ -1,7 +1,7 @@
 {
   "name": "colintv",
   "productName": "ColinTV",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Lokale Fernseh-App für legale, frei verfügbare TV-Livestreams (M3U/HLS).",
   "author": "ColinTV",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "node tests/e2e/run.mjs",
+    "e2e": "npm run -s build && node tests/e2e/run.mjs",
     "dist:win": "npm run build && electron-builder --win portable --x64",
     "dist:dir": "npm run build && electron-builder --dir"
   },

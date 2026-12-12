@@ -1,11 +1,13 @@
 // Manueller Praxistest: startet die App mit echten Quellen (Standard-Datenordner in .tmp) und
-// speichert Screenshots bei 375, 768 und 1440 px Breite. Aufruf: xvfb-run -a node tests/e2e/screens.mjs <ausgabe> [szenario]
+// speichert Screenshots bei 375, 768 und 1440 px Breite.
+// Aufruf: xvfb-run -a node tests/e2e/screens.mjs <ausgabe> [tv | settings:<Reiter>]
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { launch, setWindowSize, tmp, videoTime, waitFor } from './harness.mjs';
 
 const out = process.argv[2] ?? path.join(tmp, 'screens');
 const scenario = process.argv[3] ?? 'tv';
+const [mode, tab = 'Sender'] = scenario.split(':');
 const dataDir = process.env.SCREENS_DATA_DIR ?? path.join(tmp, 'real-data');
 await mkdir(out, { recursive: true });
 
@@ -19,16 +21,27 @@ try {
     [768, 1024],
     [1440, 900],
   ];
+  if (mode === 'settings') {
+    if (tab === 'Favoriten') {
+      await win.evaluate(async () => {
+        const snap = await window.colintv.getSnapshot();
+        if (snap.favorites.length > 0) return;
+        const list = await window.colintv.favorites.create('Nachrichten');
+        for (const c of snap.channels.filter((ch) => !ch.hidden).slice(0, 6)) await window.colintv.favorites.toggle(list.id, c.id);
+        await window.colintv.favorites.create('Sport');
+      });
+    }
+    await win.getByRole('button', { name: 'Einstellungen' }).click();
+    await win.getByRole('button', { name: tab, exact: true }).click();
+  }
+  const name = scenario.replace(':', '-').toLowerCase();
   for (const [w, h] of sizes) {
     await setWindowSize(app, w, h);
     await win.waitForTimeout(800);
-    if (scenario === 'settings') {
-      await win.getByRole('button', { name: 'Einstellungen' }).click().catch(() => undefined);
-      await win.waitForTimeout(400);
-    }
-    await win.screenshot({ path: path.join(out, `${scenario}-${w}.png`) });
-    if (scenario === 'settings') await win.keyboard.press('Escape');
-    const overflow = await win.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    await win.screenshot({ path: path.join(out, `${name}-${w}.png`) });
+    const overflow = await win.evaluate(() =>
+      [document.documentElement, ...document.querySelectorAll('main, [role="dialog"], ul, ol')].some((el) => el.scrollWidth > el.clientWidth + 1),
+    );
     console.log(`${w}px: horizontaler Overflow = ${overflow}`);
   }
   console.log('Konsolenfehler:', errors.length ? errors : 'keine');

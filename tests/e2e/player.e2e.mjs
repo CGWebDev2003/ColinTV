@@ -82,8 +82,9 @@ export const tests = {
   async 'importiert eine Playlist per URL'() {
     await withApp(async ({ win, srv }) => {
       await win.getByRole('button', { name: 'Einstellungen' }).click();
+      await win.getByRole('button', { name: 'Quellen', exact: true }).click();
       await win.getByLabel('Adresse').fill(`${srv.base}/second.m3u`);
-      await win.getByRole('button', { name: 'Hinzufügen' }).click();
+      await win.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
       await waitFor(async () => (await win.getByText('1 neue Sender importiert.').count()) > 0, { message: 'Import-Meldung fehlt' });
       await win.getByRole('button', { name: 'Schließen (Esc)' }).click();
       await waitFor(async () => (await row(win, 'Zweiter Sender').count()) === 1, { message: 'Neuer Sender fehlt in der Liste' });
@@ -94,8 +95,9 @@ export const tests = {
   async 'zeigt einen Fehler bei ungültiger Playlist-Adresse'() {
     await withApp(async ({ win, srv }) => {
       await win.getByRole('button', { name: 'Einstellungen' }).click();
+      await win.getByRole('button', { name: 'Quellen', exact: true }).click();
       await win.getByLabel('Adresse').fill(`${srv.base}/gibt-es-nicht.m3u`);
-      await win.getByRole('button', { name: 'Hinzufügen' }).click();
+      await win.getByRole('button', { name: 'Hinzufügen', exact: true }).click();
       await waitFor(async () => (await win.getByText('Download fehlgeschlagen (HTTP 404)').count()) > 0, { message: 'Fehlermeldung fehlt' });
     });
   },

@@ -2,42 +2,55 @@ import { useEffect, useRef, type ReactElement } from 'react';
 import { useApp } from '../../state/AppState';
 import { ChannelRow } from '../ChannelRow/ChannelRow';
 import { EmptyState } from '../EmptyState/EmptyState';
+import { FavoriteMenu } from '../FavoriteMenu/FavoriteMenu';
 import { Spinner } from '../Spinner/Spinner';
 import styles from './ChannelList.module.css';
 
 export function ChannelList(): ReactElement {
-  const { snapshot, current, play } = useApp();
+  const { snapshot, current, play, list, activeList } = useApp();
   const listRef = useRef<HTMLUListElement>(null);
-  const channels = snapshot?.channels.filter((c) => !c.hidden) ?? [];
   const loading = snapshot?.sources.some((s) => s.lastLoadedAt === null && s.lastError === null) ?? true;
 
   useEffect(() => {
     if (!current) return;
     const row = listRef.current?.querySelector(`[data-channel-id="${CSS.escape(current.id)}"]`);
     row?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }, [current]);
+  }, [current, activeList]);
+
+  let empty: ReactElement | null = null;
+  if (list.length === 0) {
+    if (activeList) {
+      empty = (
+        <EmptyState icon="star" title="Liste ist leer">
+          Füge Sender über den Stern in „Alle Sender“ hinzu.
+        </EmptyState>
+      );
+    } else if (loading) {
+      empty = (
+        <div className={styles.loading}>
+          <Spinner size="lg" label="Sender werden geladen" />
+          <p>Sender werden geladen …</p>
+        </div>
+      );
+    } else {
+      empty = (
+        <EmptyState icon="list" title="Keine Sender">
+          Füge in den Einstellungen eine Playlist hinzu.
+        </EmptyState>
+      );
+    }
+  }
 
   return (
     <section className={styles.list} aria-label="Senderliste">
       <header className={styles.header}>
-        <h2 className={styles.title}>Alle Sender</h2>
-        <span className={styles.count}>{channels.length}</span>
+        <h2 className={styles.title}>{activeList?.name ?? 'Alle Sender'}</h2>
+        <span className={styles.count}>{list.length}</span>
       </header>
-      {channels.length === 0 ? (
-        loading ? (
-          <div className={styles.loading}>
-            <Spinner size="lg" label="Sender werden geladen" />
-            <p>Sender werden geladen …</p>
-          </div>
-        ) : (
-          <EmptyState icon="list" title="Keine Sender">
-            Füge in den Einstellungen eine Playlist hinzu.
-          </EmptyState>
-        )
-      ) : (
+      {empty ?? (
         <ul ref={listRef} className={styles.rows}>
-          {channels.map((c) => (
-            <ChannelRow key={c.id} channel={c} active={c.id === current?.id} onPlay={play} />
+          {list.map((c) => (
+            <ChannelRow key={c.id} channel={c} active={c.id === current?.id} onPlay={play} actions={<FavoriteMenu channel={c} />} />
           ))}
         </ul>
       )}
