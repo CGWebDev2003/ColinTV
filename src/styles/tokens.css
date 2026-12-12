@@ -1,0 +1,126 @@
+/* Design Tokens – einzige Quelle für Farben, Abstände, Radien, Schatten, Typografie und Bewegung.
+   ColinTV ist bewusst dunkel; ein weiteres Theme überschreibt nur diese Custom Properties. */
+:root {
+  color-scheme: dark;
+
+  /* Farben – Flächen */
+  --color-bg: #06090f;
+  --color-bg-elevated: #0a0f19;
+  --color-surface-1: #0f1522;
+  --color-surface-2: #151d2e;
+  --color-surface-3: #1d273c;
+  --color-surface-hover: #212c44;
+  --color-overlay: rgb(4 6 11 / 0.72);
+  --color-overlay-strong: rgb(4 6 11 / 0.88);
+  --color-scrim-bottom: linear-gradient(180deg, rgb(4 6 11 / 0) 0%, rgb(4 6 11 / 0.85) 100%);
+  --color-scrim-top: linear-gradient(0deg, rgb(4 6 11 / 0) 0%, rgb(4 6 11 / 0.7) 100%);
+  --color-border: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+
+  /* Farben – Text */
+  --color-text: #f3f6fc;
+  --color-text-muted: #a3aec4;
+  --color-text-subtle: #6c7891;
+  --color-text-on-accent: #04101f;
+
+  /* Farben – Marke (aus dem Logo) */
+  --color-accent: #1f7bff;
+  --color-accent-hover: #3d8eff;
+  --color-accent-active: #1667db;
+  --color-accent-2: #19d3ff;
+  --color-accent-soft: rgb(31 123 255 / 0.16);
+  --color-accent-gradient: linear-gradient(135deg, #19d3ff 0%, #1f7bff 55%, #2b4dff 100%);
+  --color-focus: #6fd8ff;
+
+  /* Farben – Status */
+  --color-success: #35d39a;
+  --color-warning: #ffb547;
+  --color-danger: #ff5c6c;
+  --color-danger-soft: rgb(255 92 108 / 0.14);
+
+  /* Abstände – 4px-Skala */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* Größen */
+  --size-touch: 44px;
+  --size-icon-sm: 16px;
+  --size-icon: 20px;
+  --size-icon-lg: 24px;
+  --size-logo-sm: 40px;
+  --size-logo: 56px;
+  --size-logo-lg: 96px;
+  --size-progress: 4px;
+  --size-sidebar: clamp(300px, 30vw, 420px);
+  --size-wordmark: clamp(104px, 18vw, 148px);
+  --size-panel: min(100%, 960px);
+  --size-dialog: min(100%, 560px);
+  --size-guide-channel: clamp(120px, 22vw, 240px);
+  --size-guide-row: 64px;
+  --size-guide-header: 40px;
+  --guide-px-per-min: 6px;
+
+  /* Radien */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Schatten */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-lg: 0 24px 64px rgb(0 0 0 / 0.55);
+  --shadow-glow: 0 0 0 1px rgb(31 123 255 / 0.5), 0 8px 32px rgb(31 123 255 / 0.35);
+  --shadow-focus: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+
+  /* Typografie */
+  --font-ui: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: clamp(2rem, 4vw, 2.75rem);
+  --text-4xl: clamp(2.5rem, 7vw, 4.5rem);
+  --leading-tight: 1.15;
+  --leading-normal: 1.5;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-black: 800;
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.08em;
+
+  /* Bewegung */
+  --duration-instant: 80ms;
+  --duration-fast: 140ms;
+  --duration-med: 220ms;
+  --duration-slow: 400ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Ebenen */
+  --z-base: 0;
+  --z-controls: 10;
+  --z-osd: 20;
+  --z-sidebar-overlay: 30;
+  --z-view: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+}

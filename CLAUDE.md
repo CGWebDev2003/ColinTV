@@ -27,16 +27,16 @@ Kernregeln
 - Feature-Branches statt direkter Commits auf main.
 - Breaking Changes im Commit-Body mit BREAKING CHANGE: markieren.
 
-4. Performance
-- Server Components sind der Default. "use client" nur, wenn tatsächlich State, Effects, Browser-APIs oder Event-Handler gebraucht werden — und dann so weit unten im Baum wie möglich.
-- Client-Boundaries klein halten: statt eine ganze Seite zum Client zu machen, den interaktiven Teil in eine eigene kleine Client-Komponente auslagern.
-- Bilder immer über next/image mit gesetzten width/height bzw. fill + sizes. Kein rohes <img>.
-- Fonts über next/font — keine externen Font-Requests, kein FOUT.
-- Schwere oder selten sichtbare Komponenten via next/dynamic lazy laden.
-- Keine Barrel-Imports großer Libraries (import { x } from "lib" statt des gesamten Pakets), wenn es Tree-Shaking verhindert.
+4. Performance (Electron + Vite + React)
+- Netz, Dateien, Playlist- und EPG-Verarbeitung laufen im Main-Prozess. Der Renderer ist reine UI und bekommt fertige Daten über die typisierte Preload-API (window.colintv).
+- Renderer-State so lokal wie möglich halten; teure Ansichten (Guide, Einstellungen) via React.lazy nachladen.
+- Bilder mit festen width/height bzw. über die vorhandenen Komponenten (ChannelLogo) einbinden; Sender-Logos kommen über das lokale Cache-Protokoll colintv-logo://.
+- Fonts lokal über @fontsource-variable — keine externen Font-Requests, kein FOUT.
+- Keine nativen Node-Module (portabel bleiben), keine Barrel-Imports großer Libraries.
 - Vor dem Hinzufügen einer Dependency: Ist sie nötig? Wie groß ist sie? Gibt es eine native Lösung?
-- Data Fetching serverseitig, mit bewusster Caching-Strategie. Keine Client-Fetches für Daten, die zur Render-Zeit verfügbar sind.
+- Große Datenmengen (EPG) nur gestreamt verarbeiten und dem Renderer nur Ausschnitte schicken.
 - Bundle-Größe im Blick behalten; bei spürbarem Zuwachs kurz begründen oder Alternative vorschlagen.
+- Sicherheit: contextIsolation an, nodeIntegration aus, sandbox an, webSecurity nie global abschalten.
 
 5. TypeScript
 - strict: true. Wird nicht gelockert.

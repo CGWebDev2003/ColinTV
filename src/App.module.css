@@ -1,0 +1,10 @@
+.app {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.wordmark {
+  width: var(--size-wordmark);
+  height: auto;
+}
