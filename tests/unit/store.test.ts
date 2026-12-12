@@ -74,3 +74,22 @@ describe('JsonStore', () => {
     expect(JSON.parse(await readFile(nested, 'utf8'))).toEqual({ count: 3 });
   });
 });
+
+describe('ensureWritableDataDir', () => {
+  it('uses the preferred directory when writable', async () => {
+    const { ensureWritableDataDir } = await import('../../electron/paths');
+    const base = await mkdtemp(path.join(tmpdir(), 'colintv-dd-'));
+    const preferred = path.join(base, 'data');
+    expect(await ensureWritableDataDir(preferred, path.join(base, 'fallback'))).toBe(preferred);
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('falls back when the preferred directory cannot be created', async () => {
+    const { ensureWritableDataDir } = await import('../../electron/paths');
+    const base = await mkdtemp(path.join(tmpdir(), 'colintv-dd-'));
+    await writeFile(path.join(base, 'blocker'), 'x');
+    const fallback = path.join(base, 'fallback');
+    expect(await ensureWritableDataDir(path.join(base, 'blocker', 'data'), fallback)).toBe(fallback);
+    await rm(base, { recursive: true, force: true });
+  });
+});
