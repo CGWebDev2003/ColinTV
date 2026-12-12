@@ -9,6 +9,8 @@ export interface KeyboardOptions {
   isFullscreen: boolean;
   toggleFullscreen: () => void;
   exitFullscreen: () => void;
+  /** S: Senderliste ein- und ausklappen (im Vollbild: als Overlay zeigen/verbergen) */
+  toggleSidebar: () => void;
 }
 
 const DIGIT_DELAY_MS = 1500;
@@ -31,9 +33,9 @@ function ownsKey(target: EventTarget | null, key: string): boolean {
 
 /**
  * Fernbedienung auf der Tastatur: ↑/↓ zappen, Ziffern wählen einen Platz, F Vollbild, M stumm,
- * G Programm, Backspace letzter Sender, +/- Lautstärke, Esc zurück.
+ * G Programm, S Senderliste, Backspace letzter Sender, +/- Lautstärke, Esc zurück.
  */
-export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen }: KeyboardOptions): void {
+export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen, toggleSidebar }: KeyboardOptions): void {
   const { snapshot, list, view, setView, zapBy, playPrevious, play, volume, muted, setVolume, toggleMute, setActiveList } = useApp();
   const { show, hide } = useOsd();
 
@@ -121,6 +123,9 @@ export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen }: 
             digits.clear();
             hide();
             setView('guide');
+            break;
+          case 's':
+            toggleSidebar();
             break;
           default:
             return;

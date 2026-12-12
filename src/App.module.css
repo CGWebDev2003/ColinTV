@@ -57,6 +57,19 @@
   grid-template-rows: 1fr;
 }
 
+/* Eingeklappte Senderliste: Der Player nimmt die ganze Fläche ein. */
+.stage[data-sidebar='collapsed'] {
+  grid-template-rows: 1fr;
+}
+
+.stage[data-sidebar='collapsed'] .playerArea {
+  aspect-ratio: auto;
+}
+
+.sidebar[hidden] {
+  display: none;
+}
+
 /* Vollbild: schmale Zone am linken Rand öffnet die Senderliste als Overlay. */
 .edge {
   position: fixed;
@@ -116,7 +129,8 @@
     border-right: var(--space-px) solid var(--color-border);
   }
 
-  .app[data-fullscreen='true'] .stage {
+  .app[data-fullscreen='true'] .stage,
+  .stage[data-sidebar='collapsed'] {
     grid-template-columns: 1fr;
     grid-template-areas: 'player';
   }

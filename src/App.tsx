@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, type ReactElement } from 'react';
 import { ChannelList } from './components/ChannelList/ChannelList';
 import { ListSwitcher } from './components/ListSwitcher/ListSwitcher';
 import { Osd } from './components/Osd/Osd';
@@ -17,14 +17,22 @@ import styles from './App.module.css';
 const Settings = lazy(() => import('./components/Settings/Settings'));
 const Guide = lazy(() => import('./components/Guide/Guide'));
 
+const SIDEBAR_ID = 'senderliste';
+
 function Shell(): ReactElement {
-  const { snapshot, view, setView } = useApp();
+  const { snapshot, view, setView, sidebarCollapsed, toggleSidebar } = useApp();
   const fullscreen = useFullscreen();
-  useKeyboard({ isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggle, exitFullscreen: fullscreen.exit });
-  // Im Vollbild holt die Maus am linken Rand die Senderliste als Overlay herein.
+  // Im Vollbild holt die Maus am linken Rand (oder die Taste S) die Senderliste als Overlay herein.
   const [edgeOpen, setEdgeOpen] = useState(false);
   const overlay = fullscreen.isFullscreen;
   const overlayOpen = overlay && edgeOpen;
+  // Außerhalb des Vollbilds lässt sich die Senderliste einklappen; der Player nimmt dann die ganze Fläche ein.
+  const collapsed = !overlay && sidebarCollapsed;
+  const toggleList = useCallback(() => {
+    if (overlay) setEdgeOpen((open) => !open);
+    else toggleSidebar();
+  }, [overlay, toggleSidebar]);
+  useKeyboard({ isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggle, exitFullscreen: fullscreen.exit, toggleSidebar: toggleList });
 
   useEffect(() => {
     const reset = (): void => setEdgeOpen(false);
@@ -45,17 +53,31 @@ function Shell(): ReactElement {
     <div className={styles.app} data-fullscreen={fullscreen.isFullscreen}>
       <div className={styles.background} inert={view !== 'tv'}>
         {!fullscreen.isFullscreen && (
-          <TopBar onOpenGuide={() => setView('guide')} onOpenSettings={() => setView('settings')}>
+          <TopBar
+            onOpenGuide={() => setView('guide')}
+            onOpenSettings={() => setView('settings')}
+            sidebarOpen={!collapsed}
+            onToggleSidebar={toggleList}
+            sidebarId={SIDEBAR_ID}
+          >
             <ListSwitcher />
           </TopBar>
         )}
-        <main className={styles.stage}>
+        <main className={styles.stage} data-sidebar={collapsed ? 'collapsed' : 'open'}>
           <div className={styles.playerArea}>
             <Player isFullscreen={fullscreen.isFullscreen} onToggleFullscreen={fullscreen.toggle} />
             <Osd />
           </div>
           {overlay && <div className={styles.edge} aria-hidden="true" onPointerEnter={() => setEdgeOpen(true)} />}
-          <aside className={styles.sidebar} data-overlay={overlay} data-open={overlayOpen} inert={overlay && !overlayOpen} onPointerLeave={() => setEdgeOpen(false)}>
+          <aside
+            id={SIDEBAR_ID}
+            className={styles.sidebar}
+            data-overlay={overlay}
+            data-open={overlayOpen}
+            hidden={collapsed}
+            inert={overlay && !overlayOpen}
+            onPointerLeave={() => setEdgeOpen(false)}
+          >
             <ChannelList />
           </aside>
         </main>

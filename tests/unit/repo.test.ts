@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { AppRepository, DEFAULT_SOURCE_ID } from '../../electron/repo';
@@ -83,6 +83,25 @@ describe('AppRepository', () => {
     expect(snap.channels[0]).toMatchObject({ name: 'ZDF', number: 1, hidden: true, hiddenReason: 'user' });
     expect(snap.state).toMatchObject({ lastChannelId: zdf.id, volume: 0.4 });
     JSON.parse(await readFile(path.join(dir, 'channels.json'), 'utf8'));
+  });
+
+  it('remembers a collapsed channel list', async () => {
+    const repo = await make();
+    expect(repo.snapshot().state.sidebarCollapsed).toBe(false);
+    await repo.updateState({ sidebarCollapsed: true });
+    const again = await make();
+    expect(again.snapshot().state.sidebarCollapsed).toBe(true);
+  });
+
+  it('keeps an older state.json without sidebarCollapsed instead of resetting it', async () => {
+    await writeFile(
+      path.join(dir, 'state.json'),
+      JSON.stringify({ volume: 0.3, muted: true, lastChannelId: 'abc', previousChannelId: null, activeListId: 'all' }),
+    );
+    const repo = await make();
+    expect(repo.snapshot().state).toMatchObject({ volume: 0.3, muted: true, lastChannelId: 'abc' });
+    expect(repo.snapshot().state.sidebarCollapsed).toBeUndefined();
+    expect((await readdir(dir)).some((f) => f.includes('corrupt'))).toBe(false);
   });
 
   it('unhiding clears the hidden reason', async () => {

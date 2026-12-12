@@ -48,6 +48,7 @@ export function statePatch(v: unknown): Partial<AppStateFile> {
   if (v.lastChannelId !== undefined) out.lastChannelId = strOrNull(v.lastChannelId);
   if (v.previousChannelId !== undefined) out.previousChannelId = strOrNull(v.previousChannelId);
   if (v.activeListId !== undefined) out.activeListId = str(v.activeListId);
+  if (v.sidebarCollapsed !== undefined) out.sidebarCollapsed = bool(v.sidebarCollapsed);
   return out;
 }
 

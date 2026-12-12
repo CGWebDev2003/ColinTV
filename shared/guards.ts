@@ -73,6 +73,7 @@ export function isAppState(v: unknown): v is AppStateFile {
     isBoolean(v.muted) &&
     isStringOrNull(v.lastChannelId) &&
     isStringOrNull(v.previousChannelId) &&
-    isString(v.activeListId)
+    isString(v.activeListId) &&
+    (v.sidebarCollapsed === undefined || isBoolean(v.sidebarCollapsed))
   );
 }

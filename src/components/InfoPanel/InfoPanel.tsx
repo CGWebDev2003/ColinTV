@@ -15,6 +15,7 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ['M'], action: 'Stumm' },
   { keys: ['+', '−'], action: 'Lautstärke' },
   { keys: ['G'], action: 'Programm' },
+  { keys: ['S'], action: 'Senderliste ein- und ausblenden' },
   { keys: ['Esc'], action: 'Zurück' },
 ];
 

@@ -65,6 +65,8 @@ export interface AppStateFile {
   previousChannelId: string | null;
   /** 'all' oder FavoriteList.id */
   activeListId: string;
+  /** Senderliste eingeklappt (außerhalb des Vollbilds); fehlt in älteren state.json = ausgeklappt */
+  sidebarCollapsed?: boolean;
 }
 
 export interface Programme {

@@ -6,12 +6,24 @@ import styles from './TopBar.module.css';
 export interface TopBarProps {
   onOpenGuide: () => void;
   onOpenSettings: () => void;
+  /** Ist die Senderliste sichtbar? */
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  /** id der Senderliste für aria-controls */
+  sidebarId: string;
   children?: ReactNode;
 }
 
-export function TopBar({ onOpenGuide, onOpenSettings, children }: TopBarProps): ReactElement {
+export function TopBar({ onOpenGuide, onOpenSettings, sidebarOpen, onToggleSidebar, sidebarId, children }: TopBarProps): ReactElement {
   return (
     <header className={styles.topBar}>
+      <IconButton
+        icon="sidebar"
+        label={sidebarOpen ? 'Senderliste ausblenden (S)' : 'Senderliste einblenden (S)'}
+        aria-expanded={sidebarOpen}
+        aria-controls={sidebarId}
+        onClick={onToggleSidebar}
+      />
       <img className={styles.wordmark} src={wordmark} alt="ColinTV" width={720} height={236} draggable={false} />
       <div className={styles.center}>{children}</div>
       <nav className={styles.actions} aria-label="Hauptnavigation">

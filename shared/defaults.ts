@@ -16,4 +16,5 @@ export const DEFAULT_STATE: AppStateFile = {
   lastChannelId: null,
   previousChannelId: null,
   activeListId: ALL_CHANNELS,
+  sidebarCollapsed: false,
 };
