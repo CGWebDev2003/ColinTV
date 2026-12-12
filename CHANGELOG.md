@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.4.0] – 2026-12-12
+
+### Added
+- macOS-Build: `npm run dist:mac` erzeugt auf einem Mac `release/ColinTV-<Version>-arm64.dmg` (Apple-Chip) und `release/ColinTV-<Version>-x64.dmg` (Intel), lauffähig ab macOS 13. Die App ist ad hoc signiert und nicht notarisiert; die Daten liegen in `~/Library/Application Support/ColinTV/data`.
+- macOS-Icon `build/icon.icns` (16–1024 px) im Apple-Raster mit Rand um die Kachel. `npm run icons` erzeugt es mit.
+- Menüleiste unter macOS (ColinTV, Bearbeiten, Fenster) auf Deutsch, damit ⌘C, ⌘V und ⌘A in Eingabefeldern sowie ⌘H, ⌘M, ⌘W und ⌘Q funktionieren. Ohne Ansicht-Menü, also ohne Neuladen und Entwicklerwerkzeuge. Windows und Linux bleiben ohne Menü.
+- Die macOS-App erklärt in der Abfrage zum lokalen Netzwerk (ab macOS 15), wofür sie es braucht: für die direkte Verbindung zum Handy als Fernbedienung.
+- README: Installation unter macOS mit Hinweisen zum ersten Start ohne Notarisierung.
+
 ## [1.3.1] – 2026-12-12
 
 ### Fixed

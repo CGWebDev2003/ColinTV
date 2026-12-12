@@ -6,6 +6,7 @@ import type { Snapshot } from '../shared/types';
 import { EpgService } from './epg/service';
 import { registerIpc } from './ipc';
 import { LogoCache } from './logos/cache';
+import { installMacMenu } from './menu';
 import { MiniPlayerWindow } from './mini/window';
 import { ensureWritableDataDir, resolveDataDir } from './paths';
 import { createFetchStream, createFetchText } from './playlist/fetch';
@@ -104,6 +105,7 @@ async function start(): Promise<void> {
   remote.onOffer((offer) => mainWindow?.webContents.send(IPC.remoteOffer, offer));
   remote.onRevoke((deviceId) => mainWindow?.webContents.send(IPC.remoteRevoke, deviceId));
 
+  installMacMenu(app.name);
   mainWindow = createMainWindow();
   mainWindow.on('closed', () => {
     mainWindow = null;

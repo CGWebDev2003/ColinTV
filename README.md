@@ -2,7 +2,7 @@
 
 # ColinTV
 
-ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, frei verfügbare TV-Livestreams aus M3U-Playlists (HLS/m3u8) ab. Du brauchst dafür weder VLC noch einen Server oder eine Cloud: Senderliste, Favoriten, Programmdaten und Logos liegen ausschließlich lokal in einem `data`-Ordner. Auf Wunsch wird dein Handy zur [Fernbedienung](#handy-als-fernbedienung).
+ColinTV ist eine lokale Fernseh-App für Windows, macOS und Linux. Sie spielt legale, frei verfügbare TV-Livestreams aus M3U-Playlists (HLS/m3u8) ab. Du brauchst dafür weder VLC noch einen Server oder eine Cloud: Senderliste, Favoriten, Programmdaten und Logos liegen ausschließlich lokal in einem `data`-Ordner. Auf Wunsch wird dein Handy zur [Fernbedienung](#handy-als-fernbedienung).
 
 ![ColinTV mit Senderliste, laufendem Programm und Player](docs/screenshots/fernsehen.webp)
 
@@ -75,11 +75,13 @@ Die Oberfläche passt sich vom schmalen Fenster bis zum großen Monitor an.
 
 ## Installation
 
-Es gibt zwei fertige Programmdateien, die du ohne Installation startest:
+Es gibt fertige Programmdateien für Windows, macOS und Linux:
 
 | System | Datei | Datenordner |
 | --- | --- | --- |
 | Windows 10/11 (x64) | `ColinTV-<Version>-portable.exe` | `data` neben der .exe |
+| macOS 13 oder neuer, Apple-Chip (M1 und neuer) | `ColinTV-<Version>-arm64.dmg` | `~/Library/Application Support/ColinTV/data` |
+| macOS 13 oder neuer, Intel-Prozessor | `ColinTV-<Version>-x64.dmg` | `~/Library/Application Support/ColinTV/data` |
 | Linux (x64) | `ColinTV-<Version>-x86_64.AppImage` | `data` neben der .AppImage-Datei |
 
 Liegt keine fertige Datei für dich bereit, baust du sie mit wenigen Befehlen selbst (siehe [Selbst bauen](#selbst-bauen)).
@@ -90,6 +92,33 @@ Liegt keine fertige Datei für dich bereit, baust du sie mit wenigen Befehlen se
 2. Doppelklicken. Es gibt keine Installation und keine Administratorrechte.
 
 Die .exe ist nicht digital signiert. Windows SmartScreen kann deshalb beim ersten Start „Der Computer wurde durch Windows geschützt“ anzeigen. Über **Weitere Informationen → Trotzdem ausführen** startest du die App.
+
+### macOS
+
+Welche Datei du brauchst, steht unter **Apple-Menü → Über diesen Mac**: Bei „Chip: Apple M…“ nimmst du `arm64.dmg`, bei „Prozessor: Intel“ `x64.dmg`.
+
+1. Die .dmg-Datei doppelklicken.
+2. Im geöffneten Fenster **ColinTV** auf den Ordner **Programme** ziehen.
+3. ColinTV aus dem Ordner Programme oder über Launchpad starten.
+
+Die App ist nur ad hoc signiert und nicht von Apple notarisiert, weil dafür ein kostenpflichtiges Apple-Entwicklerkonto nötig ist. Hast du die .dmg-Datei aus dem Internet geladen, blockiert macOS deshalb den ersten Start mit „„ColinTV“ kann nicht geöffnet werden …“. So startest du sie trotzdem:
+
+- **macOS 15 (Sequoia) und neuer:** Meldung mit **Fertig** schließen, dann **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, ganz nach unten scrollen und bei „ColinTV wurde blockiert“ auf **Dennoch öffnen** klicken. Danach mit dem Passwort bestätigen.
+- **macOS 13 und 14:** Im Ordner Programme mit gedrückter Ctrl-Taste auf ColinTV klicken, **Öffnen** wählen und im Dialog noch einmal **Öffnen** klicken.
+
+Das ist nur beim ersten Start nötig. Hast du die .dmg-Datei auf deinem eigenen Mac gebaut (siehe [Selbst bauen](#selbst-bauen)), erscheint die Meldung nicht.
+
+**Startet nicht?**
+
+- **„ColinTV ist beschädigt und kann nicht geöffnet werden“:** Die Datei wurde unterwegs verändert oder nicht auf einem Mac gebaut. Im Terminal entfernst du die Download-Markierung, danach startet die App:
+
+  ```bash
+  xattr -dr com.apple.quarantine /Applications/ColinTV.app
+  ```
+
+- **Fernbedienung verbindet nicht:** Ab macOS 15 fragt ColinTV beim ersten Koppeln, ob es Geräte im lokalen Netzwerk finden darf. Erlaube das, sonst erreicht das Handy ColinTV nicht direkt. Nachträglich schaltest du es unter **Systemeinstellungen → Datenschutz & Sicherheit → Lokales Netzwerk** ein.
+
+Die Daten liegen in `~/Library/Application Support/ColinTV/data`. Im Finder öffnest du den Ordner über **Gehe zu → Gehe zum Ordner …** (⇧⌘G) und den Pfad. Kopieren und Einsetzen funktionieren wie gewohnt mit ⌘C und ⌘V, ⌘Q beendet ColinTV.
 
 ### Linux
 
@@ -160,7 +189,13 @@ Oder für Linux:
 npm run dist:linux
 ```
 
-Das Ergebnis liegt im Ordner `release/`: `ColinTV-<Version>-portable.exe` oder `ColinTV-<Version>-x86_64.AppImage`. Der Windows-Build läuft unter Windows und unter Linux, der Linux-Build unter Linux. Eine Code-Signatur ist nicht eingerichtet.
+Oder für macOS:
+
+```bash
+npm run dist:mac
+```
+
+Das Ergebnis liegt im Ordner `release/`: `ColinTV-<Version>-portable.exe`, `ColinTV-<Version>-x86_64.AppImage` oder für macOS `ColinTV-<Version>-arm64.dmg` (Apple-Chip) und `ColinTV-<Version>-x64.dmg` (Intel). Der Windows-Build läuft unter Windows und unter Linux, der Linux-Build unter Linux. Der macOS-Build läuft nur auf einem Mac, weil er die Apple-Werkzeuge `hdiutil` und `codesign` braucht. Er signiert die App ad hoc, ohne Apple-Entwicklerkonto. Eine Code-Signatur mit Zertifikat und eine Notarisierung sind nicht eingerichtet.
 
 ## Bedienung
 
@@ -287,9 +322,10 @@ Andere Player wie VLC überlesen die `#COLINTV-FALLBACK`-Zeilen und spielen die 
 | --- | --- |
 | Portable .exe (Windows) | Ordner `data` direkt neben der .exe |
 | AppImage (Linux) | Ordner `data` direkt neben der .AppImage-Datei |
-| Ausgepackte App / Entwicklung | Windows: `%APPDATA%\ColinTV\data`, Linux: `~/.config/ColinTV/data` |
+| App aus der .dmg (macOS) | `~/Library/Application Support/ColinTV/data` |
+| Ausgepackte App / Entwicklung | Windows: `%APPDATA%\ColinTV\data`, macOS: `~/Library/Application Support/ColinTV/data`, Linux: `~/.config/ColinTV/data` |
 
-Ist der Ordner neben der Programmdatei nicht beschreibbar, zum Beispiel auf einem schreibgeschützten Stick, nutzt ColinTV automatisch den Ordner aus der letzten Zeile. Den tatsächlich verwendeten Pfad zeigt **Einstellungen › Info**.
+Unter macOS liegt der Ordner nicht neben der App, weil daneben meist der Ordner Programme ist und eine frisch geladene App von einem schreibgeschützten Ort startet. Ist der Ordner neben der Programmdatei nicht beschreibbar, zum Beispiel auf einem schreibgeschützten Stick, nutzt ColinTV automatisch den Ordner aus der letzten Zeile. Den tatsächlich verwendeten Pfad zeigt **Einstellungen › Info**.
 
 Inhalt:
 
@@ -336,9 +372,10 @@ npm run dev
 | `npm run typecheck` / `npm run lint` | TypeScript (strict) und ESLint |
 | `npm run dist:win` | portable Windows-.exe nach `release/` |
 | `npm run dist:linux` | Linux-AppImage nach `release/` |
+| `npm run dist:mac` | macOS-.dmg für Apple-Chip (arm64) und Intel (x64) nach `release/`, nur auf einem Mac |
 | `npm run dist:dir` | ausgepackte App für das aktuelle System nach `release/` |
 | `npm run fallback` | Fallback-Liste bauen (siehe oben) |
-| `npm run icons` | Icons aus `assets/brand/icon.svg` neu erzeugen (Chromium für Playwright und ImageMagick nötig) |
+| `npm run icons` | Icons aus `assets/brand/icon.svg` neu erzeugen, auch `build/icon.icns` für macOS (Chromium für Playwright und ImageMagick nötig) |
 
 Aufbau:
 
