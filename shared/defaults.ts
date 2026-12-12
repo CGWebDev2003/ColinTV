@@ -5,7 +5,7 @@ export const DEFAULT_PLAYLIST_NAME = 'iptv-org Deutschland';
 export const DEFAULT_EPG_URL = 'https://iptv-epg.org/files/epg-de.xml.gz';
 export const ALL_CHANNELS = 'all';
 /** Standardadresse der Fernbedienungs-App (ColinTV Remote, PWA); in Einstellungen › Fernbedienung änderbar. */
-export const DEFAULT_REMOTE_URL = 'https://colintv-remote.vercel.app';
+export const DEFAULT_REMOTE_URL = 'https://colin-tv-remote.vercel.app';
 
 export const DEFAULT_SETTINGS: Settings = {
   epgUrl: DEFAULT_EPG_URL,
