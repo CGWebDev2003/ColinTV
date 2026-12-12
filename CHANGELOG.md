@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.3.1] – 2026-12-12
+
+### Fixed
+- Standardadresse der Fernbedienungs-App korrigiert: `https://colin-tv-remote.vercel.app` statt der nicht vorhandenen `https://colintv-remote.vercel.app`. Koppeln mit der voreingestellten Adresse schlug bisher mit 404 fehl.
+
 ## [1.3.0] – 2026-12-12
 
 ### Added

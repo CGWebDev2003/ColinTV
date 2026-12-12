@@ -44,7 +44,7 @@ ColinTV läuft am PC, oft am Fernseher oder auf dem zweiten Bildschirm. Statt Ta
 ## Festlegungen ohne Rückfrage
 
 - Server-Speicher: Vercel Runtime Cache (ohne Einrichtung), außerhalb von Vercel ein Speicher im Prozess. Codes und Briefkästen leben nur Minuten.
-- Voreingestellte Adresse der App: `https://colintv-remote.vercel.app`, änderbar unter Einstellungen › Fernbedienung.
+- Voreingestellte Adresse der App: `https://colin-tv-remote.vercel.app`, änderbar unter Einstellungen › Fernbedienung.
 - STUN von Google und Cloudflare; Chromium-Schalter `WebRtcHideLocalIpsWithMdns` aus, damit ColinTV seine echten LAN-Adressen anbietet.
 - QR-Code wird im Main-Prozess erzeugt (`uqr`, rund 28 KB, ohne native Teile).
 

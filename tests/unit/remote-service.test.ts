@@ -220,7 +220,7 @@ describe('RemoteService', () => {
 describe('Hilfsfunktionen', () => {
   it('serverBase nimmt http(s)-Adressen ohne Schrägstrich am Ende, sonst die Standardadresse oder nichts', () => {
     expect(serverBase('https://remote.example/')).toBe('https://remote.example');
-    expect(serverBase(undefined)).toBe('https://colintv-remote.vercel.app');
+    expect(serverBase(undefined)).toBe('https://colin-tv-remote.vercel.app');
     expect(serverBase('ftp://x')).toBeNull();
     expect(serverBase('kein url')).toBeNull();
   });

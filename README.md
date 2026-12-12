@@ -60,7 +60,7 @@ ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, f
 - **Auf dem Handy sichtbar:** Sender, laufende Sendung mit Fortschritt, die nächste Sendung und die Senderliste der aktiven Liste zum Antippen, mit Suche und Umschalten zwischen „Alle Sender“ und den Favoritenlisten.
 - **Direkt im WLAN:** Die Fernbedienung ist eine Web-App ([ColinTV Remote](https://github.com/CGWebDev2003/ColinTV-Remote)), die sich auf den Home-Bildschirm legen lässt. Ihr Server vermittelt nur den Verbindungsaufbau. Danach gehen Tasten, Zustand und Senderliste verschlüsselt und direkt zwischen Handy und PC (WebRTC). ColinTV fragt den Server nur, solange ein Handy gekoppelt oder der Kopplungsdialog offen ist.
 - **Voraussetzung:** Handy und PC im selben Netz. Gäste-WLANs, in denen sich Geräte nicht sehen, und Mobilfunk funktionieren nicht.
-- **Verwalten:** Unter **Einstellungen › Fernbedienung** stehen alle gekoppelten Handys. Entfernen trennt das Handy sofort, es muss sich dann neu koppeln. Dort lässt sich auch die Adresse einer selbst betriebenen Fernbedienungs-App eintragen (Standard: `https://colintv-remote.vercel.app`).
+- **Verwalten:** Unter **Einstellungen › Fernbedienung** stehen alle gekoppelten Handys. Entfernen trennt das Handy sofort, es muss sich dann neu koppeln. Dort lässt sich auch die Adresse einer selbst betriebenen Fernbedienungs-App eintragen (Standard: `https://colin-tv-remote.vercel.app`).
 
 <p>
   <img src="docs/screenshots/fernbedienung-koppeln.webp" alt="Dialog „Handy als Fernbedienung“ mit QR-Code und Zahlencode" width="64%">
