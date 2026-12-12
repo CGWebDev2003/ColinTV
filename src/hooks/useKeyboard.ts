@@ -11,7 +11,15 @@ export interface KeyboardOptions {
   exitFullscreen: () => void;
   /** S: Senderliste ein- und ausklappen (im Vollbild: als Overlay zeigen/verbergen) */
   toggleSidebar: () => void;
+  /** Im Miniplayer sind Vollbild, Programm und Senderliste aus (F, G, S). */
+  isMini: boolean;
+  /** P: Miniplayer ein- und ausschalten */
+  toggleMini: () => void;
+  exitMini: () => void;
 }
+
+/** Tasten, die im Miniplayer nichts tun: Vollbild, Programm, Senderliste. */
+const NOT_IN_MINI = new Set(['f', 'g', 's']);
 
 const DIGIT_DELAY_MS = 1500;
 const MESSAGE_MS = 2000;
@@ -33,9 +41,9 @@ function ownsKey(target: EventTarget | null, key: string): boolean {
 
 /**
  * Fernbedienung auf der Tastatur: ↑/↓ zappen, Ziffern wählen einen Platz, F Vollbild, M stumm,
- * G Programm, S Senderliste, Backspace letzter Sender, +/- Lautstärke, Esc zurück.
+ * G Programm, S Senderliste, P Miniplayer, Backspace letzter Sender, +/- Lautstärke, Esc zurück.
  */
-export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen, toggleSidebar }: KeyboardOptions): void {
+export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen, toggleSidebar, isMini, toggleMini, exitMini }: KeyboardOptions): void {
   const { snapshot, list, view, setView, zapBy, playPrevious, play, volume, muted, setVolume, toggleMute, setActiveList } = useApp();
   const { show, hide } = useOsd();
 
@@ -85,7 +93,8 @@ export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen, to
       if (digits.value !== '') {
         digits.clear();
         hide();
-      } else if (isFullscreen) exitFullscreen();
+      } else if (isMini) exitMini();
+      else if (isFullscreen) exitFullscreen();
       else return;
       e.preventDefault();
       return;
@@ -110,7 +119,7 @@ export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen, to
         playPrevious();
         break;
       default:
-        if (e.repeat) return;
+        if (e.repeat || (isMini && NOT_IN_MINI.has(key.toLowerCase()))) return;
         switch (key.toLowerCase()) {
           case 'f':
             toggleFullscreen();
@@ -126,6 +135,9 @@ export function useKeyboard({ isFullscreen, toggleFullscreen, exitFullscreen, to
             break;
           case 's':
             toggleSidebar();
+            break;
+          case 'p':
+            toggleMini();
             break;
           default:
             return;

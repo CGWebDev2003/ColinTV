@@ -7,8 +7,13 @@ import { ChannelLogo } from '../ChannelLogo/ChannelLogo';
 import { NowNextLine } from '../NowNextLine/NowNextLine';
 import styles from './Osd.module.css';
 
+export interface OsdProps {
+  /** Miniplayer: kleinere Einblendung ohne Logo, damit das Bild sichtbar bleibt. */
+  compact?: boolean;
+}
+
 /** Einblendung beim Umschalten: Platz, Logo, Name, Jetzt und Danach; Zifferneingabe; kurze Hinweise. */
-export function Osd(): ReactElement | null {
+export function Osd({ compact = false }: OsdProps): ReactElement | null {
   const { osd } = useOsd();
   const { snapshot } = useApp();
   const { now, nowNext } = useEpg();
@@ -28,7 +33,7 @@ export function Osd(): ReactElement | null {
           </span>
           <span className={styles.info}>
             <span className={styles.name}>{channel.name}</span>
-            {epg ? <NowNextLine data={epg} now={now} variant="osd" /> : <span className={styles.muted}>Keine Programminformationen</span>}
+            {epg ? <NowNextLine data={epg} now={now} variant={compact ? 'list' : 'osd'} /> : <span className={styles.muted}>Keine Programminformationen</span>}
           </span>
         </div>
       );
@@ -55,7 +60,7 @@ export function Osd(): ReactElement | null {
   }
 
   return (
-    <div key={osd.seq} className={styles.osd} data-visible={osd.visible} role="status" aria-live="polite" aria-atomic="true">
+    <div key={osd.seq} className={styles.osd} data-visible={osd.visible} data-compact={compact} role="status" aria-live="polite" aria-atomic="true">
       {body}
     </div>
   );

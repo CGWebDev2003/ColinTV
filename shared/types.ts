@@ -82,6 +82,16 @@ export interface AppStateFile {
   activeListId: string;
   /** Senderliste eingeklappt (außerhalb des Vollbilds); fehlt in älteren state.json = ausgeklappt */
   sidebarCollapsed?: boolean;
+  /** Zuletzt genutzte Position und Größe des Miniplayers (Fensterbounds); fehlt = Standardplatz */
+  miniBounds?: WindowBounds;
+}
+
+/** Position und Größe eines Fensters in Bildschirmkoordinaten (DIP). */
+export interface WindowBounds {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
 }
 
 export interface Programme {

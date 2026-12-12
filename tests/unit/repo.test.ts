@@ -93,6 +93,14 @@ describe('AppRepository', () => {
     expect(again.snapshot().state.sidebarCollapsed).toBe(true);
   });
 
+  it('remembers the miniplayer position and size', async () => {
+    const repo = await make();
+    expect(repo.snapshot().state.miniBounds).toBeUndefined();
+    await repo.updateState({ miniBounds: { x: 1200, y: 700, width: 416, height: 264 } });
+    const again = await make();
+    expect(again.snapshot().state.miniBounds).toEqual({ x: 1200, y: 700, width: 416, height: 264 });
+  });
+
   it('keeps an older state.json without sidebarCollapsed instead of resetting it', async () => {
     await writeFile(
       path.join(dir, 'state.json'),

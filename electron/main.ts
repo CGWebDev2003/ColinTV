@@ -5,6 +5,7 @@ import type { Snapshot } from '../shared/types';
 import { EpgService } from './epg/service';
 import { registerIpc } from './ipc';
 import { LogoCache } from './logos/cache';
+import { MiniPlayerWindow } from './mini/window';
 import { ensureWritableDataDir, resolveDataDir } from './paths';
 import { createFetchStream, createFetchText } from './playlist/fetch';
 import { AppRepository } from './repo';
@@ -62,7 +63,13 @@ async function start(): Promise<void> {
     return new Response(new Uint8Array(image.body), { headers: { 'content-type': image.mime, 'cache-control': 'max-age=604800' } });
   });
 
-  registerIpc({ repo, epg, streams, snapshot, window: () => mainWindow });
+  const mini = new MiniPlayerWindow({
+    window: () => mainWindow,
+    savedBounds: () => repo.snapshot().state.miniBounds,
+    saveBounds: (miniBounds) => void repo.updateState({ miniBounds }).catch(() => undefined),
+  });
+
+  registerIpc({ repo, epg, streams, mini, snapshot, window: () => mainWindow });
 
   let pushTimer: NodeJS.Timeout | null = null;
   const pushSnapshot = (): void => {

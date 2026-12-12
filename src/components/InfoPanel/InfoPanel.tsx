@@ -12,6 +12,7 @@ const SHORTCUTS: { keys: string[]; action: string }[] = [
   { keys: ['0 – 9'], action: 'Senderplatz wählen (Enter bestätigt sofort)' },
   { keys: ['Backspace'], action: 'Letzter Sender' },
   { keys: ['F'], action: 'Vollbild' },
+  { keys: ['P'], action: 'Miniplayer' },
   { keys: ['M'], action: 'Stumm' },
   { keys: ['+', '−'], action: 'Lautstärke' },
   { keys: ['G'], action: 'Programm' },

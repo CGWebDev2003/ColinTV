@@ -8,6 +8,7 @@ import { Toasts } from './components/Toasts/Toasts';
 import { TopBar } from './components/TopBar/TopBar';
 import { useFullscreen } from './hooks/useFullscreen';
 import { useKeyboard } from './hooks/useKeyboard';
+import { useMiniPlayer } from './hooks/useMiniPlayer';
 import { AppProvider, useApp } from './state/AppState';
 import { EpgProvider } from './state/EpgState';
 import { OsdProvider } from './state/OsdState';
@@ -22,17 +23,27 @@ const SIDEBAR_ID = 'senderliste';
 function Shell(): ReactElement {
   const { snapshot, view, setView, sidebarCollapsed, toggleSidebar } = useApp();
   const fullscreen = useFullscreen();
+  const mini = useMiniPlayer();
   // Im Vollbild holt die Maus am linken Rand (oder die Taste S) die Senderliste als Overlay herein.
   const [edgeOpen, setEdgeOpen] = useState(false);
   const overlay = fullscreen.isFullscreen;
   const overlayOpen = overlay && edgeOpen;
   // Außerhalb des Vollbilds lässt sich die Senderliste einklappen; der Player nimmt dann die ganze Fläche ein.
-  const collapsed = !overlay && sidebarCollapsed;
+  // Im Miniplayer gibt es nur das Bild.
+  const collapsed = !overlay && (sidebarCollapsed || mini.isMini);
   const toggleList = useCallback(() => {
     if (overlay) setEdgeOpen((open) => !open);
     else toggleSidebar();
   }, [overlay, toggleSidebar]);
-  useKeyboard({ isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggle, exitFullscreen: fullscreen.exit, toggleSidebar: toggleList });
+  useKeyboard({
+    isFullscreen: fullscreen.isFullscreen,
+    toggleFullscreen: fullscreen.toggle,
+    exitFullscreen: fullscreen.exit,
+    toggleSidebar: toggleList,
+    isMini: mini.isMini,
+    toggleMini: mini.toggle,
+    exitMini: mini.exit,
+  });
 
   useEffect(() => {
     const reset = (): void => setEdgeOpen(false);
@@ -50,9 +61,9 @@ function Shell(): ReactElement {
   }
 
   return (
-    <div className={styles.app} data-fullscreen={fullscreen.isFullscreen}>
+    <div className={styles.app} data-fullscreen={fullscreen.isFullscreen} data-mini={mini.isMini}>
       <div className={styles.background} inert={view !== 'tv'}>
-        {!fullscreen.isFullscreen && (
+        {!fullscreen.isFullscreen && !mini.isMini && (
           <TopBar
             onOpenGuide={() => setView('guide')}
             onOpenSettings={() => setView('settings')}
@@ -65,8 +76,8 @@ function Shell(): ReactElement {
         )}
         <main className={styles.stage} data-sidebar={collapsed ? 'collapsed' : 'open'}>
           <div className={styles.playerArea}>
-            <Player isFullscreen={fullscreen.isFullscreen} onToggleFullscreen={fullscreen.toggle} />
-            <Osd />
+            <Player isFullscreen={fullscreen.isFullscreen} onToggleFullscreen={fullscreen.toggle} isMini={mini.isMini} onToggleMini={mini.toggle} />
+            <Osd compact={mini.isMini} />
           </div>
           {overlay && <div className={styles.edge} aria-hidden="true" onPointerEnter={() => setEdgeOpen(true)} />}
           <aside
