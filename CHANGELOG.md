@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.0.0] – 2026-12-12
+
+### Added
+- Portabler Windows-Build: `npm run dist:win` erzeugt `release/ColinTV-1.0.0-portable.exe` (x64, ohne Installation). Die Daten liegen im Ordner `data` neben der .exe.
+- App-Icon nach dem ColinTV-Logo (TV-Rahmen mit Antennen, Play-Dreieck, Swoosh) als `build/icon.ico` (16–256 px) und `build/icon.png`. `npm run icons` erzeugt die Icons aus `assets/brand/icon.svg` neu.
+- Praxistest für den gepackten Build (`tests/e2e/packaged.mjs`): startet die App wie die portable .exe und prüft Datenordner und Renderer-Sicherheit.
+- README auf Deutsch: Funktionen, Bedienung und Tastenkürzel, Datenordner, Quellen und rechtlicher Hinweis, EPG-Quelle, Entwicklung und Build.
+
+### Changed
+- Alle Laufzeitpakete werden gebündelt (Vite und esbuild). Die gepackte App enthält deshalb kein `node_modules`, und das App-Archiv ist rund 1,4 MB groß.
+
 ## [0.4.0] – 2026-12-12
 
 ### Added

@@ -1,7 +1,7 @@
 {
   "name": "colintv",
   "productName": "ColinTV",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Lokale Fernseh-App für legale, frei verfügbare TV-Livestreams (M3U/HLS).",
   "author": "ColinTV",
@@ -17,19 +17,14 @@
     "test": "vitest run",
     "e2e": "npm run -s build && node tests/e2e/run.mjs",
     "dist:win": "npm run build && electron-builder --win portable --x64",
-    "dist:dir": "npm run build && electron-builder --dir"
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "^5.3.1",
-    "@fontsource-variable/outfit": "^5.3.1",
-    "hls.js": "^1.7.5",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "saxes": "^6.0.0"
+    "dist:dir": "npm run build && electron-builder --dir",
+    "icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
     "@eslint/js": "^10.0.1",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -40,11 +35,51 @@
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
+    "hls.js": "^1.7.5",
     "playwright-core": "^1.66.0",
     "postcss-custom-media": "^12.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "saxes": "^6.0.0",
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "de.colintv.app",
+    "productName": "ColinTV",
+    "copyright": "ColinTV",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "!**/*.map",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "ColinTV-${version}-portable.exe"
+    },
+    "linux": {
+      "target": "dir",
+      "icon": "build/icons",
+      "category": "AudioVideo"
+    }
   }
 }
