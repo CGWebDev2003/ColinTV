@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.3.0] – 2026-12-12
+
+### Added
+- Handy als Fernbedienung: Das Handy-Symbol in der Kopfzeile öffnet einen Dialog mit QR-Code und sechsstelligem Code (10 Minuten gültig). Mit der Fernbedienungs-App [ColinTV Remote](https://github.com/CGWebDev2003/ColinTV-Remote) (PWA) gekoppelt, steuert das Handy ColinTV: Steuerkreuz mit OK, Zurück, Programm +/−, Lautstärke, Stumm, Vollbild, Miniplayer, Programmguide, Senderliste, letzter Sender und Ziffern. Es zeigt die laufende und die nächste Sendung und die Senderliste der aktiven Liste zum Antippen, auch zum Wechseln der Favoritenliste.
+- Der Fernbedienungs-Server vermittelt nur den Verbindungsaufbau (Kopplungscode, Verbindungsangebot). Tasten, Zustand und Senderliste gehen über einen verschlüsselten WebRTC-Datenkanal direkt zwischen Handy und PC. ColinTV fragt den Server nur ab, solange ein Handy gekoppelt oder der Kopplungsdialog offen ist.
+- Gekoppelte Handys erhalten einen eigenen Schlüssel und verbinden sich beim nächsten Öffnen von selbst. In `remote.json` steht nur dessen SHA-256-Hash. Ein Code gilt nach 5 Fehlversuchen nicht mehr.
+- Einstellungen › Fernbedienung: gekoppelte Handys mit Status („Verbunden“, „Zuletzt verbunden“), Handy entfernen (trennt sofort), Handy koppeln und die Adresse der Fernbedienungs-App (`remoteUrl` in `settings.json`, Standard `https://colintv-remote.vercel.app`; ältere Dateien bleiben gültig).
+- E2E-Test für die Fernbedienung mit nachgebautem Server und einem Handy im zweiten Fenster.
+
+### Changed
+- ColinTV bietet für WebRTC seine echten LAN-Adressen an statt verschleierter mDNS-Namen, damit Handys im selben WLAN direkt verbinden können.
+- Neue Abhängigkeit `uqr` (rund 28 KB, ohne native Teile) erzeugt den QR-Code im Main-Prozess.
+
 ## [1.2.0] – 2026-12-12
 
 ### Added
