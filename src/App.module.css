@@ -31,7 +31,8 @@
   display: contents;
 }
 
-.app[data-fullscreen='true'] {
+.app[data-fullscreen='true'],
+.app[data-mini='true'] {
   grid-template-rows: 1fr;
 }
 

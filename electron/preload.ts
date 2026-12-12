@@ -37,6 +37,12 @@ const api: ColinApi = {
   state: {
     update: (patch) => invoke(IPC.stateUpdate, patch),
   },
+  mini: {
+    set: (on) => invoke(IPC.miniSet, on),
+    dragStart: () => invoke(IPC.miniDragStart),
+    dragMove: (dx, dy) => invoke(IPC.miniDragMove, dx, dy),
+    dragEnd: () => invoke(IPC.miniDragEnd),
+  },
   settings: {
     update: (patch) => invoke(IPC.settingsUpdate, patch),
   },

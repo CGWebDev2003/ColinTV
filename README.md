@@ -15,6 +15,7 @@ ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, f
 ### Fernsehen und Umschalten
 
 - **Player:** Vollbild, Lautstärke und Stumm. Steuerung und Mauszeiger blenden sich nach 3 Sekunden ohne Bewegung aus.
+- **Miniplayer:** Die Taste neben „Vollbild“ oder **P** verkleinert ColinTV auf ein kleines Bild unten rechts, das über allen anderen Programmen bleibt. So siehst du nebenbei fern, während du anderswo arbeitest. Der Stream läuft dabei ohne Unterbrechung weiter. Du verschiebst das Bild mit der Maus und änderst seine Größe an den Rändern, das Seitenverhältnis bleibt 16:9. Position und Größe merkt sich ColinTV. Zappen, Ziffern, Stumm und Lautstärke funktionieren auch im Miniplayer, solange er das aktive Fenster ist. Doppelklick, **Esc**, **P** oder „Großes Fenster“ holen das große Fenster zurück. Unter Linux mit Wayland erlaubt das System nicht, dass sich ein Fenster selbst obenauf hält oder verschiebt. Dort bleibt der Miniplayer ein normales kleines Fenster, das du über die Titelleiste verschiebst.
 - **Einblendung beim Umschalten:** Senderplatz, Logo, laufende Sendung mit Fortschritt und die nächste Sendung.
 - **Zappen wie mit der Fernbedienung:** Pfeiltasten, Senderplatz per Ziffern, Backspace für den letzten Sender (siehe [Bedienung](#bedienung)).
 - **Automatischer Fallback:** Hat ein Sender mehrere Adressen (zum Beispiel aus der [Fallback-Liste](#fallback-liste-ausweich-adressen-für-sender)), wechselt der Player sofort zur nächsten, wenn eine Adresse nicht startet oder während der Sendung abbricht. Die Adresse, die zuletzt lief, versucht ColinTV beim nächsten Einschalten zuerst.
@@ -158,10 +159,11 @@ Alles geht mit der Maus und mit der Tastatur. Die Übersicht der Tastenkürzel f
 | Backspace | Zurück zum letzten Sender |
 | S | Senderliste ein- und ausblenden (im Vollbild als Overlay) |
 | F | Vollbild an/aus |
+| P | Miniplayer an/aus |
 | M | Stumm an/aus |
 | + / − | Lautstärke |
 | G | Programmguide öffnen/schließen |
-| Esc | Zurück: schließt Details, Guide, Einstellungen oder verlässt das Vollbild |
+| Esc | Zurück: schließt Details, Guide, Einstellungen oder verlässt Miniplayer oder Vollbild |
 
 Im Guide bewegst du dich mit den Pfeiltasten von Sendung zu Sendung. **Enter** öffnet die Details.
 
@@ -280,7 +282,7 @@ Inhalt:
 | `channels.json` | Sender mit Platz, Sichtbarkeit, Status, EPG-Zuordnung, Ausweich-Adressen und der Adresse, die zuletzt lief |
 | `favorites.json` | Favoritenlisten |
 | `settings.json` | EPG-Adresse und Dauer der Einblendung |
-| `state.json` | Lautstärke, Stumm, letzter Sender, gewählte Liste, Senderliste ein- oder ausgeklappt |
+| `state.json` | Lautstärke, Stumm, letzter Sender, gewählte Liste, Senderliste ein- oder ausgeklappt, Position und Größe des Miniplayers |
 | `epg-cache.json`, `epg-channels.json` | zwischengespeicherte Programmdaten |
 | `logos/` | lokal zwischengespeicherte Senderlogos |
 

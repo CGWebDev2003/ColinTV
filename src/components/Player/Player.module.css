@@ -8,6 +8,14 @@
   isolation: isolate;
 }
 
+.player[data-mini='true'] {
+  cursor: grab;
+}
+
+.player[data-dragging='true'] {
+  cursor: grabbing;
+}
+
 .player[data-idle='true'] {
   cursor: none;
 }

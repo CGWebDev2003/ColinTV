@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
 import { useHlsPlayer, RETRY_DELAYS_MS, type PlayerPhase } from '../../hooks/useHlsPlayer';
 import { useIdle } from '../../hooks/useIdle';
+import { useWindowDrag } from '../../hooks/useWindowDrag';
 import { useApp } from '../../state/AppState';
 import { Button } from '../Button/Button';
 import { ChannelLogo } from '../ChannelLogo/ChannelLogo';
@@ -12,6 +13,9 @@ import styles from './Player.module.css';
 export interface PlayerProps {
   isFullscreen: boolean;
   onToggleFullscreen: () => void;
+  /** Miniplayer: kleines Fenster über allen anderen, am Bild verschiebbar */
+  isMini: boolean;
+  onToggleMini: () => void;
   children?: ReactNode;
 }
 
@@ -28,11 +32,12 @@ function connectingMessage(name: string, phase: PlayerPhase, attempt: number, st
   return `${name} wird geladen …`;
 }
 
-export function Player({ isFullscreen, onToggleFullscreen, children }: PlayerProps): ReactElement {
+export function Player({ isFullscreen, onToggleFullscreen, isMini, onToggleMini, children }: PlayerProps): ReactElement {
   const { current, volume, muted, setVolume, toggleMute, snapshot } = useApp();
   const videoRef = useRef<HTMLVideoElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const idle = useIdle(rootRef);
+  const dragging = useWindowDrag(rootRef, isMini);
   const { phase, attempt, stream, streams, retry } = useHlsPlayer(videoRef, current, playerCallbacks);
 
   useEffect(() => {
@@ -46,8 +51,8 @@ export function Player({ isFullscreen, onToggleFullscreen, children }: PlayerPro
   const noChannels = snapshot !== null && snapshot.channels.every((c) => c.hidden);
 
   return (
-    <div ref={rootRef} className={styles.player} data-idle={hideChrome} data-phase={phase}>
-      <video ref={videoRef} className={styles.video} playsInline onDoubleClick={onToggleFullscreen} />
+    <div ref={rootRef} className={styles.player} data-idle={hideChrome} data-phase={phase} data-mini={isMini} data-dragging={dragging}>
+      <video ref={videoRef} className={styles.video} playsInline onDoubleClick={isMini ? onToggleMini : onToggleFullscreen} />
 
       {!current && (
         <div className={styles.overlay}>
@@ -91,10 +96,12 @@ export function Player({ isFullscreen, onToggleFullscreen, children }: PlayerPro
         volume={volume}
         muted={muted}
         isFullscreen={isFullscreen}
+        isMini={isMini}
         hidden={hideChrome}
         onVolume={setVolume}
         onToggleMute={toggleMute}
         onToggleFullscreen={onToggleFullscreen}
+        onToggleMini={onToggleMini}
       />
       {children}
     </div>

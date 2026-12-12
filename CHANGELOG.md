@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.2.0] – 2026-12-12
+
+### Added
+- Miniplayer: Die neue Taste in der Player-Leiste oder **P** verkleinert das Fenster auf ein 16:9-Bild (400 × 225 px) unten rechts auf dem Bildschirm, das über allen anderen Programmen bleibt. Kopfzeile und Senderliste verschwinden, der Stream läuft ohne Unterbrechung und ohne Neuladen weiter. Bei Mausbewegung erscheinen Sender, „Stumm“ und „Großes Fenster“. Zappen, Ziffern, Stumm und Lautstärke funktionieren weiter, die Einblendung beim Umschalten ist kleiner. Das Fenster lässt sich am Bild verschieben und an den Rändern im Seitenverhältnis 16:9 vergrößern. Position und Größe bleiben erhalten (`miniBounds` in `state.json`, ältere Dateien bleiben gültig). Doppelklick, **Esc**, **P** oder „Großes Fenster“ stellen das große Fenster mit alter Größe, Position und Maximierung wieder her. Aus dem Vollbild heraus verlässt der Miniplayer zuerst das Vollbild.
+- Tastenübersicht unter Einstellungen › Info nennt **P** für den Miniplayer.
+
 ## [1.1.0] – 2026-12-12
 
 ### Added

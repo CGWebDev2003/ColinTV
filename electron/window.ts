@@ -1,12 +1,15 @@
 import { BrowserWindow, shell } from 'electron';
 import path from 'node:path';
 
+/** Kleinste Größe des großen Fensters (der Miniplayer darf kleiner sein). */
+export const MAIN_MIN_SIZE = { width: 360, height: 560 } as const;
+
 export function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1440,
     height: 900,
-    minWidth: 360,
-    minHeight: 560,
+    minWidth: MAIN_MIN_SIZE.width,
+    minHeight: MAIN_MIN_SIZE.height,
     show: false,
     backgroundColor: '#06090f',
     title: 'ColinTV',

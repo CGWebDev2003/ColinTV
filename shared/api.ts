@@ -32,6 +32,15 @@ export interface ColinApi {
   state: {
     update(patch: Partial<AppStateFile>): Promise<void>;
   };
+  mini: {
+    /** Schaltet das Fenster in den Miniplayer oder zurück und liefert den Zustand danach. */
+    set(on: boolean): Promise<boolean>;
+    /** Ziehen am Bild: merkt sich die Fensterposition beim Drücken. */
+    dragStart(): Promise<void>;
+    /** Verschiebt das Fenster um den Zeigerversatz seit dragStart() (Bildschirmkoordinaten). */
+    dragMove(dx: number, dy: number): Promise<void>;
+    dragEnd(): Promise<void>;
+  };
   settings: {
     update(patch: Partial<Settings>): Promise<void>;
   };
@@ -67,6 +76,10 @@ export const IPC = {
   favoritesMove: 'colintv:favorites:move',
   playerPrepare: 'colintv:player:prepare',
   stateUpdate: 'colintv:state:update',
+  miniSet: 'colintv:mini:set',
+  miniDragStart: 'colintv:mini:dragStart',
+  miniDragMove: 'colintv:mini:dragMove',
+  miniDragEnd: 'colintv:mini:dragEnd',
   settingsUpdate: 'colintv:settings:update',
   epgNowNext: 'colintv:epg:nowNext',
   epgRange: 'colintv:epg:range',

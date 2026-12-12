@@ -9,13 +9,27 @@ export interface PlayerControlsProps {
   volume: number;
   muted: boolean;
   isFullscreen: boolean;
+  /** Im Miniplayer ersetzt „Großes Fenster“ die Vollbild-Taste. */
+  isMini: boolean;
   hidden: boolean;
   onVolume: (volume: number) => void;
   onToggleMute: () => void;
   onToggleFullscreen: () => void;
+  onToggleMini: () => void;
 }
 
-export function PlayerControls({ channel, volume, muted, isFullscreen, hidden, onVolume, onToggleMute, onToggleFullscreen }: PlayerControlsProps): ReactElement {
+export function PlayerControls({
+  channel,
+  volume,
+  muted,
+  isFullscreen,
+  isMini,
+  hidden,
+  onVolume,
+  onToggleMute,
+  onToggleFullscreen,
+  onToggleMini,
+}: PlayerControlsProps): ReactElement {
   const level = muted ? 0 : volume;
   const sliderStyle: CSSProperties = { '--level': `${Math.round(level * 100)}%` };
   return (
@@ -42,12 +56,15 @@ export function PlayerControls({ channel, volume, muted, isFullscreen, hidden, o
           style={sliderStyle}
           onChange={(e) => onVolume(Number(e.currentTarget.value) / 100)}
         />
-        <IconButton
-          icon={isFullscreen ? 'fullscreenExit' : 'fullscreen'}
-          label={isFullscreen ? 'Vollbild beenden (F)' : 'Vollbild (F)'}
-          variant="overlay"
-          onClick={onToggleFullscreen}
-        />
+        <IconButton icon={isMini ? 'miniPlayerExit' : 'miniPlayer'} label={isMini ? 'Großes Fenster (P)' : 'Miniplayer (P)'} variant="overlay" onClick={onToggleMini} />
+        {!isMini && (
+          <IconButton
+            icon={isFullscreen ? 'fullscreenExit' : 'fullscreen'}
+            label={isFullscreen ? 'Vollbild beenden (F)' : 'Vollbild (F)'}
+            variant="overlay"
+            onClick={onToggleFullscreen}
+          />
+        )}
       </div>
     </div>
   );

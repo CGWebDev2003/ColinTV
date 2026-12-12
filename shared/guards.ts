@@ -1,4 +1,4 @@
-import type { AppStateFile, ChannelStatus, FavoriteList, HiddenReason, Settings, Source, StoredChannel, StreamHeaders, StreamVariant } from './types';
+import type { AppStateFile, ChannelStatus, FavoriteList, HiddenReason, Settings, Source, StoredChannel, StreamHeaders, StreamVariant, WindowBounds } from './types';
 
 export function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -73,6 +73,10 @@ export function isSettings(v: unknown): v is Settings {
   return isRecord(v) && isString(v.epgUrl) && isNumber(v.osdSeconds);
 }
 
+export function isWindowBounds(v: unknown): v is WindowBounds {
+  return isRecord(v) && isNumber(v.x) && isNumber(v.y) && isNumber(v.width) && isNumber(v.height) && v.width > 0 && v.height > 0;
+}
+
 export function isAppState(v: unknown): v is AppStateFile {
   return (
     isRecord(v) &&
@@ -81,6 +85,7 @@ export function isAppState(v: unknown): v is AppStateFile {
     isStringOrNull(v.lastChannelId) &&
     isStringOrNull(v.previousChannelId) &&
     isString(v.activeListId) &&
-    (v.sidebarCollapsed === undefined || isBoolean(v.sidebarCollapsed))
+    (v.sidebarCollapsed === undefined || isBoolean(v.sidebarCollapsed)) &&
+    (v.miniBounds === undefined || isWindowBounds(v.miniBounds))
   );
 }

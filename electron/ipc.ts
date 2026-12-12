@@ -4,6 +4,7 @@ import { IPC } from '../shared/api';
 import { allStreams } from '../shared/streams';
 import type { ImportResult, Snapshot } from '../shared/types';
 import type { EpgService } from './epg/service';
+import type { MiniPlayerWindow } from './mini/window';
 import type { AppRepository } from './repo';
 import type { StreamHeaderHooks } from './streams/headers';
 import { bool, httpUrl, num, settingsPatch, statePatch, status, str, strOrNull } from './validate';
@@ -15,11 +16,12 @@ export interface IpcDeps {
   repo: AppRepository;
   epg: EpgService;
   streams: StreamHeaderHooks;
+  mini: MiniPlayerWindow;
   snapshot: () => Snapshot;
   window: () => BrowserWindow | null;
 }
 
-export function registerIpc({ repo, epg, streams, snapshot, window }: IpcDeps): void {
+export function registerIpc({ repo, epg, streams, mini, snapshot, window }: IpcDeps): void {
   ipcMain.handle(IPC.getSnapshot, () => snapshot());
 
   ipcMain.handle(IPC.sourcesAddUrl, async (_e, url: unknown, name: unknown): Promise<ImportResult> => {
@@ -65,6 +67,10 @@ export function registerIpc({ repo, epg, streams, snapshot, window }: IpcDeps): 
   });
 
   ipcMain.handle(IPC.stateUpdate, (_e, patch: unknown) => repo.updateState(statePatch(patch)));
+  ipcMain.handle(IPC.miniSet, (_e, on: unknown) => mini.set(bool(on)));
+  ipcMain.handle(IPC.miniDragStart, () => mini.dragStart());
+  ipcMain.handle(IPC.miniDragMove, (_e, dx: unknown, dy: unknown) => mini.dragMove(num(dx), num(dy)));
+  ipcMain.handle(IPC.miniDragEnd, () => mini.dragEnd());
   ipcMain.handle(IPC.settingsUpdate, (_e, patch: unknown) => repo.updateSettings(settingsPatch(patch)));
 
   ipcMain.handle(IPC.epgNowNext, (_e, at: unknown) => epg.nowNext(num(at)));
