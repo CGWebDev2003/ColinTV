@@ -7,6 +7,7 @@ import { Spinner } from './components/Spinner/Spinner';
 import { Toasts } from './components/Toasts/Toasts';
 import { TopBar } from './components/TopBar/TopBar';
 import { useFullscreen } from './hooks/useFullscreen';
+import { useKeyboard } from './hooks/useKeyboard';
 import { AppProvider, useApp } from './state/AppState';
 import { EpgProvider } from './state/EpgState';
 import { OsdProvider } from './state/OsdState';
@@ -19,6 +20,7 @@ const Guide = lazy(() => import('./components/Guide/Guide'));
 function Shell(): ReactElement {
   const { snapshot, view, setView } = useApp();
   const fullscreen = useFullscreen();
+  useKeyboard({ isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggle, exitFullscreen: fullscreen.exit });
 
   if (!snapshot) {
     return (
