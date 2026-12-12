@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactElement } from 'react';
 import { ChannelList } from './components/ChannelList/ChannelList';
 import { ListSwitcher } from './components/ListSwitcher/ListSwitcher';
+import { Osd } from './components/Osd/Osd';
 import { Player } from './components/Player/Player';
 import { Spinner } from './components/Spinner/Spinner';
 import { Toasts } from './components/Toasts/Toasts';
@@ -8,6 +9,7 @@ import { TopBar } from './components/TopBar/TopBar';
 import { useFullscreen } from './hooks/useFullscreen';
 import { AppProvider, useApp } from './state/AppState';
 import { EpgProvider } from './state/EpgState';
+import { OsdProvider } from './state/OsdState';
 import wordmark from './assets/wordmark.webp';
 import styles from './App.module.css';
 
@@ -38,6 +40,7 @@ function Shell(): ReactElement {
         <main className={styles.stage}>
           <div className={styles.playerArea}>
             <Player isFullscreen={fullscreen.isFullscreen} onToggleFullscreen={fullscreen.toggle} />
+            <Osd />
           </div>
           {!fullscreen.isFullscreen && (
             <aside className={styles.sidebar}>
@@ -63,10 +66,12 @@ function Shell(): ReactElement {
 
 export function App(): ReactElement {
   return (
-    <AppProvider>
-      <EpgProvider>
-        <Shell />
-      </EpgProvider>
-    </AppProvider>
+    <OsdProvider>
+      <AppProvider>
+        <EpgProvider>
+          <Shell />
+        </EpgProvider>
+      </AppProvider>
+    </OsdProvider>
   );
 }

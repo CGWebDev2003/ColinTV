@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { ALL_CHANNELS } from '../../shared/defaults';
 import type { Channel, FavoriteList, Snapshot } from '../../shared/types';
 import { neighbour, visibleChannels } from '../lib/zap';
+import { useOsd } from './OsdState';
 
 export type View = 'tv' | 'guide' | 'settings';
 export type ToastKind = 'info' | 'success' | 'error';
@@ -53,6 +54,11 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
   const currentRef = useRef<string | null>(null);
   const toastSeq = useRef(0);
   const volumeTimer = useRef<number | undefined>(undefined);
+  const { show: showOsd } = useOsd();
+  const osdMs = useRef(4000);
+  useEffect(() => {
+    if (snapshot) osdMs.current = snapshot.settings.osdSeconds * 1000;
+  }, [snapshot]);
 
   useEffect(() => {
     let alive = true;
@@ -71,13 +77,17 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
     };
   }, []);
 
-  const play = useCallback((id: string) => {
-    const prev = currentRef.current;
-    if (prev === id) return;
-    currentRef.current = id;
-    setCurrentId(id);
-    void api().state.update({ lastChannelId: id, previousChannelId: prev });
-  }, []);
+  const play = useCallback(
+    (id: string) => {
+      const prev = currentRef.current;
+      showOsd({ kind: 'channel', channelId: id }, osdMs.current);
+      if (prev === id) return;
+      currentRef.current = id;
+      setCurrentId(id);
+      void api().state.update({ lastChannelId: id, previousChannelId: prev });
+    },
+    [showOsd],
+  );
 
   const setVolume = useCallback((v: number) => {
     const next = Math.min(Math.max(v, 0), 1);
@@ -112,6 +122,14 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
   useEffect(() => {
     currentRef.current = effectiveId;
   }, [effectiveId]);
+
+  // Beim Start einmal zeigen, welcher Sender läuft – wie beim Einschalten eines Fernsehers.
+  const announced = useRef(false);
+  useEffect(() => {
+    if (announced.current || !effectiveId || !snapshot) return;
+    announced.current = true;
+    showOsd({ kind: 'channel', channelId: effectiveId }, snapshot.settings.osdSeconds * 1000);
+  }, [effectiveId, snapshot, showOsd]);
 
   const current = useMemo(() => snapshot?.channels.find((c) => c.id === effectiveId) ?? null, [snapshot, effectiveId]);
 

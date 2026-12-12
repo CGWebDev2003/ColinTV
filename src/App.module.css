@@ -43,6 +43,7 @@
 }
 
 .playerArea {
+  position: relative;
   aspect-ratio: 16 / 9;
   min-height: 0;
 }

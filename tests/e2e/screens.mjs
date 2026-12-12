@@ -1,6 +1,6 @@
 // Manueller Praxistest: startet die App mit echten Quellen (Standard-Datenordner in .tmp) und
 // speichert Screenshots bei 375, 768 und 1440 px Breite.
-// Aufruf: xvfb-run -a node tests/e2e/screens.mjs <ausgabe> [tv | guide | settings:<Reiter>]
+// Aufruf: xvfb-run -a node tests/e2e/screens.mjs <ausgabe> [tv | osd | guide | settings:<Reiter>]
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { launch, setWindowSize, tmp, videoTime, waitFor } from './harness.mjs';
@@ -44,6 +44,13 @@ try {
   for (const [w, h] of sizes) {
     await setWindowSize(app, w, h);
     await win.waitForTimeout(800);
+    if (mode === 'osd') {
+      // Umschalten auf einen anderen Sender blendet das OSD ein.
+      const target = win.locator('li[data-channel-id]:not(:has([aria-current])) button').first();
+      await target.scrollIntoViewIfNeeded();
+      await target.click();
+      await win.waitForTimeout(500);
+    }
     await win.screenshot({ path: path.join(out, `${name}-${w}.png`) });
     const overflow = await win.evaluate(() =>
       [document.documentElement, ...document.querySelectorAll('main, [role="dialog"], ul, ol')].some((el) => el.scrollWidth > el.clientWidth + 1),
