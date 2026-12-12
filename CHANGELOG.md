@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-12
+
+### Added
+- Fallback-Liste: `npm run fallback` lädt die Playlists von Kodinerds, Free-TV und iptv-org (Land per `--country de|at|ch`, weitere per `--source`), fasst sie pro Sender zusammen und prüft jede Stream-Adresse auf Erreichbarkeit. Ergebnis: `colintv-<land>.m3u` mit der besten Adresse pro Sender zum Import, `alle-adressen-<land>.m3u` mit allen Adressen in Rangfolge und `bericht-<land>.json` mit dem Prüfergebnis. Regionalfenster wie „WDR Köln“ bleiben eigene Sender.
+- Die Senderliste lässt sich ein- und ausklappen, über die Taste links in der Kopfzeile oder mit **S**. Der Player nutzt dann das ganze Fenster. Der Zustand bleibt nach einem Neustart erhalten (`sidebarCollapsed` in `state.json`, ältere Dateien bleiben gültig). Im Vollbild blendet **S** die Liste als Overlay ein und aus.
+- Linux-Build: `npm run dist:linux` erzeugt `release/ColinTV-<Version>-x86_64.AppImage`. Die Daten liegen im Ordner `data` neben dem AppImage. Der Praxistest `tests/e2e/packaged.mjs appimage` startet das AppImage und prüft Datenordner und Renderer-Sicherheit. Die Chromium-Sandbox bleibt an. Der Starter des AppImage schaltet sie nur ab, wenn das System keine User-Namespaces erlaubt (z. B. Ubuntu ab 24.04).
+- README mit Screenshots, Installation für Windows und Linux, Anleitung zur Fallback-Liste und allen Befehlen. `tests/e2e/readme-screens.mjs` erzeugt die Screenshots neu.
+
+### Fixed
+- Im Programmguide schimmern Sendungen nicht mehr durch die Senderspalte der aktiven Zeile.
+
 ## [1.0.0] – 2026-12-12
 
 ### Added
