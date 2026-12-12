@@ -1,0 +1,7 @@
+/* Zentrale Breakpoint-Definition (mobile-first, min-width aufsteigend).
+   Wird per @csstools/postcss-global-data in jedes CSS-Modul injiziert. */
+@custom-media --bp-sm (min-width: 480px);
+@custom-media --bp-md (min-width: 768px);
+@custom-media --bp-lg (min-width: 1024px);
+@custom-media --bp-xl (min-width: 1440px);
+@custom-media --reduced-motion (prefers-reduced-motion: reduce);

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>ColinTV</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#121c33"/>
+      <stop offset="1" stop-color="#05080f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.62" r="0.55">
+      <stop offset="0" stop-color="#1f6bff" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#1f6bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#e3e7ee"/>
+      <stop offset="1" stop-color="#9aa3b2"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#45dcff"/>
+      <stop offset="1" stop-color="#1052ff"/>
+    </linearGradient>
+    <linearGradient id="swoosh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1638ff"/>
+      <stop offset="0.55" stop-color="#00e6ff"/>
+      <stop offset="1" stop-color="#1a5bff"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" rx="224" fill="url(#tile)"/>
+  <rect width="1024" height="1024" rx="224" fill="url(#glow)"/>
+
+  <!-- Antennen -->
+  <g stroke-linecap="round">
+    <path d="M512 300 L410 158 M512 300 L622 148" stroke="#04060b" stroke-width="64" fill="none"/>
+    <path d="M512 300 L410 158 M512 300 L622 148" stroke="url(#silver)" stroke-width="38" fill="none"/>
+    <circle cx="404" cy="150" r="50" fill="#04060b"/>
+    <circle cx="628" cy="140" r="50" fill="#04060b"/>
+    <circle cx="404" cy="150" r="38" fill="url(#silver)"/>
+    <circle cx="628" cy="140" r="38" fill="url(#silver)"/>
+  </g>
+
+  <!-- Swoosh hinter dem Gerät -->
+  <path d="M120 540 C 10 900, 560 1050, 975 590 C 590 935, 140 885, 120 540 Z" fill="#04060b" stroke="#04060b" stroke-width="22" stroke-linejoin="round"/>
+  <path d="M120 540 C 10 900, 560 1050, 975 590 C 590 935, 140 885, 120 540 Z" fill="url(#swoosh)"/>
+
+  <!-- Bildschirmrahmen, leicht geneigt -->
+  <g transform="translate(512 510) skewX(-5) translate(-512 -510)">
+    <rect x="242" y="300" width="560" height="420" rx="112" fill="#04060b"/>
+    <rect x="242" y="300" width="560" height="420" rx="112" fill="none" stroke="#04060b" stroke-width="96"/>
+    <rect x="242" y="300" width="560" height="420" rx="112" fill="none" stroke="url(#silver)" stroke-width="64"/>
+  </g>
+
+  <!-- Play-Dreieck -->
+  <path d="M460 420 L460 604 L628 512 Z" fill="url(#play)" stroke="url(#play)" stroke-width="44" stroke-linejoin="round"/>
+</svg>

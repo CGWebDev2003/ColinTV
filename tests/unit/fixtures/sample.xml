@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE tv SYSTEM "xmltv.dtd">
+<tv generator-info-name="ColinTV-Test">
+  <channel id="3sat.de">
+    <display-name lang="de">3sat</display-name>
+    <display-name lang="de">3sat HD</display-name>
+    <icon src="https://example.org/3sat.png"/>
+  </channel>
+  <channel id="BRFernsehen.de">
+    <display-name lang="de">BR Fernsehen</display-name>
+  </channel>
+  <channel id="Other.de">
+    <display-name>Other</display-name>
+  </channel>
+  <programme start="20261211050000 +0000" stop="20261211060000 +0000" channel="3sat.de">
+    <title lang="de">Vorbei</title>
+  </programme>
+  <programme start="20261211090000 +0100" stop="20261211100000 +0100" channel="3sat.de">
+    <title lang="en">Culture &amp; Arts</title>
+    <title lang="de">Kultur &amp; Kunst</title>
+    <sub-title lang="de">Folge &quot;Eins&quot;</sub-title>
+    <desc lang="de">Eine Sendung über Kunst.</desc>
+    <category lang="de">Kultur</category>
+    <category lang="de">Magazin</category>
+    <episode-num system="xmltv_ns">0.4.</episode-num>
+    <icon src="https://example.org/kunst.jpg"/>
+  </programme>
+  <programme start="20261211090000 +0000" channel="3sat.de">
+    <title>Ohne Ende 1</title>
+    <episode-num system="xmltv_ns">1.2.</episode-num>
+    <episode-num system="onscreen">S02 E03</episode-num>
+  </programme>
+  <programme start="20261211093000 +0000" channel="3sat.de">
+    <title>Ohne Ende 2</title>
+  </programme>
+  <programme start="20261211080000 +0000" stop="20261211090000 +0000" channel="BRFernsehen.de">
+    <title>Rundschau</title>
+    <desc>LONG_DESC</desc>
+  </programme>
+  <programme start="20261211080000 +0000" stop="20261211090000 +0000" channel="Other.de">
+    <title>Nicht gewünscht</title>
+  </programme>
+  <programme start="20261220080000 +0000" stop="20261220090000 +0000" channel="BRFernsehen.de">
+    <title>Zu spät</title>
+  </programme>
+</tv>

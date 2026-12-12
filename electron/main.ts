@@ -1,0 +1,95 @@
+import { app, BrowserWindow, net, protocol, session } from 'electron';
+import path from 'node:path';
+import { LOGO_SCHEME, parseLogoRequest } from '../shared/logo';
+import type { Snapshot } from '../shared/types';
+import { EpgService } from './epg/service';
+import { registerIpc } from './ipc';
+import { LogoCache } from './logos/cache';
+import { ensureWritableDataDir, resolveDataDir } from './paths';
+import { createFetchStream, createFetchText } from './playlist/fetch';
+import { AppRepository } from './repo';
+import { StreamHeaderHooks } from './streams/headers';
+import { IPC } from '../shared/api';
+import { createMainWindow } from './window';
+
+protocol.registerSchemesAsPrivileged([{ scheme: LOGO_SCHEME, privileges: { standard: true, secure: true } }]);
+
+// Manche Stream-Server lehnen den Electron-User-Agent ab: wie ein normaler Chrome auftreten.
+app.userAgentFallback = app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ colintv\/\S+/i, '');
+
+if (!app.requestSingleInstanceLock()) app.quit();
+
+let mainWindow: BrowserWindow | null = null;
+const devServerUrl = process.env.VITE_DEV_SERVER_URL;
+
+app.on('second-instance', () => {
+  if (!mainWindow) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.focus();
+});
+
+async function start(): Promise<void> {
+  const userData = app.getPath('userData');
+  const dataDir = await ensureWritableDataDir(resolveDataDir(process.env, userData), path.join(userData, 'data'));
+
+  const fetchFn = (input: string, init?: RequestInit): Promise<Response> => net.fetch(input, init);
+  const repo = new AppRepository(dataDir, { fetchText: createFetchText(fetchFn), now: () => new Date() });
+  await repo.init();
+
+  const epg = new EpgService({
+    dataDir,
+    now: () => Date.now(),
+    getChannels: () => repo.snapshot().channels,
+    getUrl: () => repo.snapshot().settings.epgUrl,
+    fetchStream: createFetchStream(fetchFn),
+  });
+  await epg.init();
+
+  const snapshot = (): Snapshot => ({ ...repo.snapshot(), epg: epg.status(), dataDir, version: app.getVersion() });
+
+  const devOrigin = devServerUrl ? new URL(devServerUrl).origin : null;
+  const streams = new StreamHeaderHooks((url) => devOrigin !== null && url.startsWith(devOrigin));
+  streams.install(session.defaultSession);
+
+  const logos = new LogoCache(path.join(dataDir, 'logos'), fetchFn);
+  protocol.handle(LOGO_SCHEME, async (request) => {
+    const remote = parseLogoRequest(request.url);
+    const image = remote ? await logos.get(remote) : null;
+    if (!image) return new Response(null, { status: 404 });
+    return new Response(new Uint8Array(image.body), { headers: { 'content-type': image.mime, 'cache-control': 'max-age=604800' } });
+  });
+
+  registerIpc({ repo, epg, streams, snapshot, window: () => mainWindow });
+
+  let pushTimer: NodeJS.Timeout | null = null;
+  const pushSnapshot = (): void => {
+    if (pushTimer) return;
+    pushTimer = setTimeout(() => {
+      pushTimer = null;
+      mainWindow?.webContents.send(IPC.snapshot, snapshot());
+    }, 30);
+  };
+  repo.onChange(() => {
+    pushSnapshot();
+    void epg.sync();
+  });
+  epg.onChange(pushSnapshot);
+
+  mainWindow = createMainWindow();
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+
+  // EPG erst starten, wenn die Sender stehen: sonst würde ohne Senderliste geladen.
+  void repo
+    .refreshStaleSources()
+    .catch(() => undefined)
+    .then(() => epg.start());
+}
+
+app.whenReady().then(start).catch((err: unknown) => {
+  console.error('ColinTV konnte nicht starten', err);
+  app.quit();
+});
+
+app.on('window-all-closed', () => app.quit());

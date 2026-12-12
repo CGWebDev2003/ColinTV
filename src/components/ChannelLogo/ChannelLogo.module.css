@@ -1,0 +1,53 @@
+.logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  border: var(--space-px) solid var(--color-border);
+}
+
+.sm {
+  width: var(--size-logo-sm);
+  height: var(--size-logo-sm);
+  border-radius: var(--radius-sm);
+}
+
+.md {
+  width: var(--size-logo);
+  height: var(--size-logo);
+}
+
+.lg {
+  width: var(--size-logo-lg);
+  height: var(--size-logo-lg);
+  border-radius: var(--radius-lg);
+}
+
+.image {
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+}
+
+.monogram {
+  font-family: var(--font-display);
+  font-weight: var(--weight-black);
+  letter-spacing: var(--tracking-tight);
+  background: var(--color-accent-gradient);
+  background-clip: text;
+  color: transparent;
+}
+
+.sm .monogram {
+  font-size: var(--text-sm);
+}
+
+.md .monogram {
+  font-size: var(--text-lg);
+}
+
+.lg .monogram {
+  font-size: var(--text-3xl);
+}

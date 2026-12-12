@@ -1,0 +1,82 @@
+# Changelog
+
+Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [SemVer](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+## [1.0.0] – 2026-12-12
+
+### Added
+- Portabler Windows-Build: `npm run dist:win` erzeugt `release/ColinTV-1.0.0-portable.exe` (x64, ohne Installation). Die Daten liegen im Ordner `data` neben der .exe.
+- App-Icon nach dem ColinTV-Logo (TV-Rahmen mit Antennen, Play-Dreieck, Swoosh) als `build/icon.ico` (16–256 px) und `build/icon.png`. `npm run icons` erzeugt die Icons aus `assets/brand/icon.svg` neu.
+- Praxistest für den gepackten Build (`tests/e2e/packaged.mjs`): startet die App wie die portable .exe und prüft Datenordner und Renderer-Sicherheit.
+- README auf Deutsch: Funktionen, Bedienung und Tastenkürzel, Datenordner, Quellen und rechtlicher Hinweis, EPG-Quelle, Entwicklung und Build.
+
+### Changed
+- Alle Laufzeitpakete werden gebündelt (Vite und esbuild). Die gepackte App enthält deshalb kein `node_modules`, und das App-Archiv ist rund 1,4 MB groß.
+
+### Fixed
+- Benennt die Quelle einen Sender um (z. B. „ZDF (720p)“ → „ZDF (1080p)“), bleiben Senderplatz, Ausblendung, Favoriten, EPG-Zuordnung und „letzter Sender“ erhalten. Der Sender wird über eine eindeutige tvg-id, die Stream-Adresse oder den bereinigten Namen wiedererkannt.
+- Wird eine Quelle entfernt, während sie noch lädt, bleiben keine verwaisten Sender zurück.
+- Direkte Mediendateien (MP4, WebM, MP3, AAC …) spielen ab, statt von der Content-Security-Policy blockiert und als „Offline“ markiert zu werden.
+- Esc schließt Details und Guide auch dann, wenn der Fokus nicht im Dialog liegt.
+
+## [0.4.0] – 2026-12-12
+
+### Added
+- Einblendung (OSD) beim Umschalten und beim Start: Senderplatz, Logo, Name, laufende Sendung mit Uhrzeit und Fortschritt, nächste Sendung. Blendet nach der eingestellten Dauer aus (2–10 Sekunden, Einstellungen › Info).
+- Tastatur wie eine Fernbedienung: ↑/↓ Sender wechseln, Zifferneingabe (1, 2 → Platz 12 nach kurzer Pause, Enter sofort), F Vollbild, M stumm, G Programm, Backspace letzter Sender, +/− Lautstärke, Esc zurück. Ein freier oder ausgeblendeter Platz meldet „Platz N nicht belegt“.
+- Im Vollbild holt die Maus am linken Rand die Senderliste als Overlay herein.
+- Hinweis, wenn die Programmdaten nicht geladen werden konnten.
+- Übersicht der Tastenkürzel unter Einstellungen › Info.
+
+### Changed
+- Senderwechsel blendet schneller ein (unter 200 ms).
+
+### Fixed
+- Lange Sendernamen verdrängen das „Offline“-Kennzeichen nicht mehr.
+
+## [0.3.0] – 2026-12-12
+
+### Added
+- Programmguide (EPG) aus einer XMLTV-Quelle (.xml oder .xml.gz), voreingestellt: iptv-epg.org Deutschland. Die Datei wird gestreamt verarbeitet; gespeichert werden nur Sendungen der eigenen Sender (`data/epg-cache.json`).
+- Automatische Aktualisierung beim Start, wenn die Daten älter als 24 Stunden sind, danach stündliche Prüfung; bei Fehlern bleiben die alten Daten erhalten.
+- Zuordnung über tvg-id und Sendernamen, dazu manuelle Zuordnung pro Sender (Einstellungen › Programm).
+- Senderliste zeigt laufende Sendung mit Restzeit und Fortschrittsbalken sowie die nächste Sendung.
+- Guide-Ansicht als Raster: Tagesauswahl (heute bis +7 Tage), „Jetzt“-Taste, Zeitachse, Jetzt-Linie, Senderspalte; Bedienung mit Maus und Pfeiltasten.
+- Detailansicht einer Sendung mit Zeit, Folge, Kategorie und Beschreibung sowie „Sender einschalten“.
+
+### Changed
+- Formulare für Adressen zeigen eigene deutsche Fehlermeldungen statt der Browser-Hinweise.
+
+## [0.2.0] – 2026-12-12
+
+### Added
+- Senderplätze frei belegen: Sender per Drag & Drop am Griff verschieben, Wunschnummer eintippen oder mit Alt + ↑/↓ verschieben (Einstellungen › Sender).
+- Sender ein- und ausblenden, mit Suche und Filtern (Alle, Sichtbar, Ausgeblendet, Offline); per IP-Adresse ausgeblendete Sender sind gekennzeichnet.
+- Favoritenlisten: Stern in der Senderliste (legt beim ersten Mal „Favoriten“ an), Listen anlegen, umbenennen, löschen, befüllen und per Drag & Drop sortieren (Einstellungen › Favoriten).
+- Listenwahl in der Kopfzeile; Umschalten bleibt innerhalb der gewählten Liste.
+
+### Changed
+- Einstellungen öffnen mit dem Reiter „Sender“; der Hintergrund ist bei offenem Dialog nicht bedienbar (inert).
+- Auf schmalen Fenstern rückt die Listenwahl in eine eigene Zeile unter die Kopfzeile.
+- `npm run e2e` baut die App vor den Tests neu.
+
+### Fixed
+- Kein horizontaler Überlauf mehr bei 375 px, wenn Favoritenlisten vorhanden sind.
+
+## [0.1.0] – 2026-12-12
+
+### Added
+- Electron-Grundgerüst mit sandboxed Renderer (contextIsolation, kein nodeIntegration, strikte CSP) und typisierter Preload-API.
+- M3U-Import per URL oder Datei, mehrere Quellen; liest tvg-id, tvg-name, tvg-logo, group-title, http-referrer/http-user-agent und #EXTVLCOPT.
+- Startquelle iptv-org Deutschland; Einträge mit nackter IP-Adresse werden beim Import ausgeblendet.
+- Player mit hls.js: Referer/User-Agent pro Sender und fehlende CORS-Header über session.webRequest.
+- Erkennung defekter Streams: zwei Neuversuche (1 s, 3 s), danach Status „offline“; vorübergehende 4xx-Antworten bei Segmenten werden wiederholt.
+- Lautstärke, Stumm, Vollbild; letzter Sender wird gemerkt und beim Start abgespielt.
+- Lokale Datenhaltung als JSON in `data/` (neben der portablen .exe bzw. in userData), atomare Schreibvorgänge.
+- Logo-Cache in `data/logos` über das Protokoll `colintv-logo://`.
+- Einstellungen mit Quellenverwaltung und Info-Bereich.
+
+### Changed
+- Next.js-Gerüst durch Electron + Vite + React + TypeScript ersetzt.

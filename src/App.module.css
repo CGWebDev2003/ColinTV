@@ -1,0 +1,123 @@
+.splash {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-8);
+  height: 100%;
+  background: radial-gradient(circle at 50% 45%, var(--color-accent-soft) 0%, var(--color-bg) 60%);
+}
+
+.splashLogo {
+  width: clamp(200px, 40vw, 360px);
+  height: auto;
+  animation: pulse 1.6s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.7;
+    transform: scale(0.98);
+  }
+}
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+.background {
+  display: contents;
+}
+
+.app[data-fullscreen='true'] {
+  grid-template-rows: 1fr;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-height: 0;
+}
+
+.playerArea {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+
+.sidebar {
+  min-height: 0;
+  border-top: var(--space-px) solid var(--color-border);
+}
+
+.app[data-fullscreen='true'] .stage {
+  grid-template-rows: 1fr;
+}
+
+/* Vollbild: schmale Zone am linken Rand öffnet die Senderliste als Overlay. */
+.edge {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--z-sidebar-overlay);
+  width: var(--space-4);
+}
+
+.sidebar[data-overlay='true'] {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--z-sidebar-overlay);
+  width: min(var(--size-sidebar), calc(100% - var(--space-12)));
+  border-top: none;
+  border-right: var(--space-px) solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    visibility 0s linear var(--duration-fast);
+}
+
+.sidebar[data-overlay='true'][data-open='true'] {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+@media (--reduced-motion) {
+  .sidebar[data-overlay='true'],
+  .sidebar[data-overlay='true'][data-open='true'] {
+    transition: none;
+  }
+}
+
+.app[data-fullscreen='true'] .playerArea {
+  aspect-ratio: auto;
+}
+
+@media (--bp-lg) {
+  .stage {
+    grid-template-columns: var(--size-sidebar) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    grid-template-areas: 'sidebar player';
+  }
+
+  .playerArea {
+    grid-area: player;
+    aspect-ratio: auto;
+  }
+
+  .sidebar {
+    grid-area: sidebar;
+    border-top: none;
+    border-right: var(--space-px) solid var(--color-border);
+  }
+
+  .app[data-fullscreen='true'] .stage {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'player';
+  }
+}
