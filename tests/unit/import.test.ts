@@ -66,6 +66,54 @@ describe('mergeChannels', () => {
     expect(channels.map((c) => [c.name, c.number])).toEqual([['A', 1], ['C', 2]]);
   });
 
+  describe('keeps user data when upstream renames a channel', () => {
+    const curate = (channels: ReturnType<typeof mergeChannels>['channels'], name: string) =>
+      channels.map((c) =>
+        c.name === name
+          ? { ...c, number: 1, hidden: true, hiddenReason: 'user' as const, epgOverride: 'Manuell.de' }
+          : { ...c, number: c.number + 1 },
+      );
+
+    it('same tvg-id, new quality suffix → same id, number, hidden and EPG mapping', () => {
+      const first = mergeChannels([], 's1', [entry('Das Erste'), entry('ZDF (720p)', { tvgId: 'ZDF.de@SD' })]).channels;
+      const zdf = first.find((c) => c.name === 'ZDF (720p)');
+      const { channels, added, removed } = mergeChannels(curate(first, 'ZDF (720p)'), 's1', [
+        entry('Das Erste'),
+        entry('ZDF (1080p)', { tvgId: 'ZDF.de@SD' }),
+      ]);
+      expect([added, removed]).toEqual([0, 0]);
+      expect(channels.find((c) => c.name === 'ZDF (1080p)')).toMatchObject({ id: zdf?.id, number: 1, hidden: true, hiddenReason: 'user', epgOverride: 'Manuell.de' });
+    });
+
+    it('no tvg-id, same stream URL → same id', () => {
+      const url = 'https://cdn.example/rbb/index.m3u8';
+      const first = mergeChannels([], 's1', [entry('rbb [Geo-blocked]', { tvgId: '', url })]).channels;
+      const { channels } = mergeChannels(curate(first, 'rbb [Geo-blocked]'), 's1', [entry('rbb (1080p)', { tvgId: '', url })]);
+      expect(channels).toHaveLength(1);
+      expect(channels[0]).toMatchObject({ id: first[0]?.id, name: 'rbb (1080p)', number: 1, epgOverride: 'Manuell.de' });
+    });
+
+    it('no tvg-id, new URL, same name apart from tags → same id', () => {
+      const first = mergeChannels([], 's1', [entry('Welt (720p) [Not 24/7]', { tvgId: '' })]).channels;
+      const { channels } = mergeChannels(curate(first, 'Welt (720p) [Not 24/7]'), 's1', [entry('Welt (1080p)', { tvgId: '', url: 'https://neu.example/welt.m3u8' })]);
+      expect(channels).toHaveLength(1);
+      expect(channels[0]).toMatchObject({ id: first[0]?.id, url: 'https://neu.example/welt.m3u8', epgOverride: 'Manuell.de' });
+    });
+
+    it('ambiguous tvg-id is not used to pair channels', () => {
+      const first = mergeChannels([], 's1', [
+        entry('Sport 1', { tvgId: 'Sport.de', url: 'https://a.example/1.m3u8' }),
+        entry('Sport 2', { tvgId: 'Sport.de', url: 'https://a.example/2.m3u8' }),
+      ]).channels;
+      const { channels } = mergeChannels(first, 's1', [
+        entry('Sport Eins', { tvgId: 'Sport.de', url: 'https://b.example/x.m3u8' }),
+        entry('Sport Zwei', { tvgId: 'Sport.de', url: 'https://b.example/y.m3u8' }),
+      ]);
+      expect(channels.map((c) => c.name)).toEqual(['Sport Eins', 'Sport Zwei']);
+      expect(channels.some((c) => first.some((f) => f.id === c.id))).toBe(false);
+    });
+  });
+
   it('leaves channels of other sources untouched', () => {
     const other = mergeChannels([], 's2', [entry('Lokal')]).channels;
     const { channels } = mergeChannels(other, 's1', [entry('ZDF')]);

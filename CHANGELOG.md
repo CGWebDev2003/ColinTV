@@ -15,6 +15,12 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 ### Changed
 - Alle Laufzeitpakete werden gebündelt (Vite und esbuild). Die gepackte App enthält deshalb kein `node_modules`, und das App-Archiv ist rund 1,4 MB groß.
 
+### Fixed
+- Benennt die Quelle einen Sender um (z. B. „ZDF (720p)“ → „ZDF (1080p)“), bleiben Senderplatz, Ausblendung, Favoriten, EPG-Zuordnung und „letzter Sender“ erhalten. Der Sender wird über eine eindeutige tvg-id, die Stream-Adresse oder den bereinigten Namen wiedererkannt.
+- Wird eine Quelle entfernt, während sie noch lädt, bleiben keine verwaisten Sender zurück.
+- Direkte Mediendateien (MP4, WebM, MP3, AAC …) spielen ab, statt von der Content-Security-Policy blockiert und als „Offline“ markiert zu werden.
+- Esc schließt Details und Guide auch dann, wenn der Fokus nicht im Dialog liegt.
+
 ## [0.4.0] – 2026-12-12
 
 ### Added

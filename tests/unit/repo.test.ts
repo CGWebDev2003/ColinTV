@@ -120,6 +120,46 @@ describe('AppRepository', () => {
     expect(repo.snapshot().channels.map((c) => [c.number, c.name])).toEqual([[1, 'Lokal TV']]);
   });
 
+  it('favorites, last channel and EPG mapping survive an upstream rename', async () => {
+    const repo = await make();
+    await repo.refreshStaleSources();
+    const zdf = repo.snapshot().channels.find((c) => c.name === 'ZDF');
+    if (!zdf) throw new Error('ZDF fehlt');
+    const list = await repo.createFavoriteList('Abends');
+    await repo.toggleFavorite(list.id, zdf.id);
+    await repo.updateState({ lastChannelId: zdf.id });
+    await repo.setEpgOverride(zdf.id, 'ZDFinfo.de');
+    await repo.moveChannel(zdf.id, 1);
+    responses.set(DEFAULT_PLAYLIST_URL, PLAYLIST.replace(',ZDF\n', ',ZDF (1080p) [Geo-blocked]\n'));
+    await repo.reloadSource(DEFAULT_SOURCE_ID);
+    const snap = repo.snapshot();
+    expect(snap.channels.find((c) => c.id === zdf.id)).toMatchObject({ name: 'ZDF (1080p) [Geo-blocked]', number: 1, epgOverride: 'ZDFinfo.de' });
+    expect(snap.favorites[0]?.channelIds).toEqual([zdf.id]);
+    expect(snap.state.lastChannelId).toBe(zdf.id);
+  });
+
+  it('removing a source while it is still loading leaves no channels behind', async () => {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const repo = new AppRepository(dir, {
+      fetchText: async (url) => {
+        await gate;
+        return fetchText(url);
+      },
+      now: () => new Date('2026-12-12T12:00:00Z'),
+    });
+    await repo.init();
+    const job = repo.reloadSource(DEFAULT_SOURCE_ID);
+    await repo.removeSource(DEFAULT_SOURCE_ID);
+    release();
+    const result = await job;
+    expect(result.ok).toBe(false);
+    expect(repo.snapshot().sources).toEqual([]);
+    expect(repo.snapshot().channels).toEqual([]);
+  });
+
   it('notifies listeners after changes', async () => {
     const repo = await make();
     let calls = 0;

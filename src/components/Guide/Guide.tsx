@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useReducer, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import type { Channel, Programme } from '../../../shared/types';
 import { dayStart, nearestIndex, visibleRows } from '../../lib/guide';
 import { formatDay, formatTime } from '../../lib/time';
@@ -167,6 +167,19 @@ export default function Guide({ onClose }: GuideProps): ReactElement {
     setSelected(null);
     lastFocus.current?.focus({ preventScroll: true });
   };
+
+  // Esc auch ohne Fokus im Dialog (z. B. nach Klick auf eine freie Fläche): erst Details, dann Guide.
+  const onWindowEscape = useEffectEvent((e: globalThis.KeyboardEvent) => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    e.preventDefault();
+    if (selected) closeDetails();
+    else onClose();
+  });
+  useEffect(() => {
+    const handler = (e: globalThis.KeyboardEvent): void => onWindowEscape(e);
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, []);
 
   const playAndClose = useCallback(
     (id: string) => {

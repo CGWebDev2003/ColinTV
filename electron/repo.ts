@@ -131,6 +131,8 @@ export class AppRepository {
     if (!source) return { ok: false, added: 0, removed: 0, error: 'Quelle nicht gefunden' };
     try {
       const entries = parseM3u(await this.readSource(source));
+      // Während des Downloads entfernt: nichts übernehmen, sonst blieben Sender ohne Quelle zurück.
+      if (!this.sources.some((s) => s.id === id)) return { ok: false, added: 0, removed: 0, error: 'Quelle wurde entfernt' };
       const { channels, added, removed } = mergeChannels(this.channels, id, entries);
       this.channels = channels;
       this.updateSource(id, { lastLoadedAt: this.deps.now().toISOString(), lastError: null });
@@ -140,6 +142,7 @@ export class AppRepository {
       return { ok: true, added, removed, error: null };
     } catch (err) {
       const message = errorMessage(err);
+      if (!this.sources.some((s) => s.id === id)) return { ok: false, added: 0, removed: 0, error: message };
       this.updateSource(id, { lastError: message });
       await this.saveSources();
       this.emit();

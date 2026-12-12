@@ -13,10 +13,21 @@ export const root = path.resolve(here, '../..');
 const tmp = path.join(here, '.tmp');
 const hlsDir = path.join(tmp, 'hls');
 
-/** Erzeugt einmalig einen 30-s-HLS-Teststream (Testbild + Ton) mit ffmpeg. */
+/** Erzeugt einmalig einen 30-s-HLS-Teststream (Testbild + Ton) und ein 10-s-MP4 für direkte Wiedergabe mit ffmpeg. */
 export async function ensureHlsFixture() {
-  if (existsSync(path.join(hlsDir, 'index.m3u8'))) return;
   await mkdir(hlsDir, { recursive: true });
+  if (!existsSync(path.join(hlsDir, 'clip.mp4'))) {
+    const mp4 = spawnSync('ffmpeg', [
+      '-y', '-loglevel', 'error',
+      '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=25',
+      '-f', 'lavfi', '-i', 'sine=frequency=330:sample_rate=48000',
+      '-t', '10', '-c:v', 'libx264', '-profile:v', 'baseline', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart',
+      path.join(hlsDir, 'clip.mp4'),
+    ], { stdio: 'inherit' });
+    if (mp4.status !== 0) throw new Error('ffmpeg konnte das MP4-Testvideo nicht erzeugen');
+  }
+  if (existsSync(path.join(hlsDir, 'index.m3u8'))) return;
   const r = spawnSync('ffmpeg', [
     '-y', '-loglevel', 'error',
     '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=25',
@@ -29,7 +40,7 @@ export async function ensureHlsFixture() {
   if (r.status !== 0) throw new Error('ffmpeg konnte den HLS-Teststream nicht erzeugen');
 }
 
-const MIME = { '.m3u8': 'application/vnd.apple.mpegurl', '.ts': 'video/mp2t', '.m3u': 'audio/x-mpegurl', '.xml': 'application/xml' };
+const MIME = { '.m3u8': 'application/vnd.apple.mpegurl', '.ts': 'video/mp2t', '.mp4': 'video/mp4', '.m3u': 'audio/x-mpegurl', '.xml': 'application/xml' };
 
 /** Startet den Testserver. Er sendet bewusst KEINE CORS-Header. */
 export async function startServer(extraRoutes = {}, port = 0) {

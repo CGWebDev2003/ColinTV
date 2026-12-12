@@ -44,6 +44,24 @@ export const tests = {
     });
   },
 
+  async 'Esc schließt Details und Guide auch ohne Fokus im Dialog'() {
+    await withApp(async ({ win }) => {
+      await openGuide(win);
+      const guide = win.getByRole('dialog', { name: 'Programm' });
+      await block(win, 'Testsendung Eins').click();
+      const details = win.getByRole('dialog', { name: 'Testsendung Eins' });
+      await waitFor(async () => (await details.count()) === 1);
+      await win.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
+      await win.keyboard.press('Escape');
+      await waitFor(async () => (await details.count()) === 0, { message: 'Esc schließt die Details nicht' });
+      assert.equal(await guide.count(), 1, 'Guide muss offen bleiben');
+      await win.locator('#guide-title').click();
+      await win.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
+      await win.keyboard.press('Escape');
+      await waitFor(async () => (await guide.count()) === 0, { message: 'Esc schließt den Guide ohne Fokus nicht' });
+    });
+  },
+
   async 'Tastatur: Pfeile bewegen den Fokus, Enter öffnet Details'() {
     await withApp(async ({ win }) => {
       await openGuide(win);

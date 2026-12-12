@@ -124,4 +124,24 @@ export const tests = {
       { dataDir: dir, port },
     );
   },
+
+  async 'spielt direkte Mediendateien (MP4) ohne HLS ab'() {
+    await withApp(
+      async ({ win, errors }) => {
+        await waitFor(async () => (await row(win, 'Direkt MP4').count()) === 1, { message: 'Playlist nicht geladen' });
+        await row(win, 'Direkt MP4').locator('button').first().click();
+        await waitFor(async () => (await videoTime(win)) > 1, { message: 'MP4 spielt nicht' });
+        assert.notEqual(await row(win, 'Direkt MP4').getAttribute('data-offline'), 'true');
+        assert.deepEqual(errors, []);
+      },
+      {
+        routes: {
+          '/playlist.m3u': (_req, res, base) => {
+            res.writeHead(200);
+            res.end(`#EXTM3U\n#EXTINF:-1 group-title="Test",Testbild\n${base}/hls/index.m3u8\n#EXTINF:-1 group-title="Test",Direkt MP4\n${base}/hls/clip.mp4\n`);
+          },
+        },
+      },
+    );
+  },
 };
