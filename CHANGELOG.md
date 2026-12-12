@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-12
+
+### Added
+- Programmguide (EPG) aus einer XMLTV-Quelle (.xml oder .xml.gz), voreingestellt: iptv-epg.org Deutschland. Die Datei wird gestreamt verarbeitet; gespeichert werden nur Sendungen der eigenen Sender (`data/epg-cache.json`).
+- Automatische Aktualisierung beim Start, wenn die Daten älter als 24 Stunden sind, danach stündliche Prüfung; bei Fehlern bleiben die alten Daten erhalten.
+- Zuordnung über tvg-id und Sendernamen, dazu manuelle Zuordnung pro Sender (Einstellungen › Programm).
+- Senderliste zeigt laufende Sendung mit Restzeit und Fortschrittsbalken sowie die nächste Sendung.
+- Guide-Ansicht als Raster: Tagesauswahl (heute bis +7 Tage), „Jetzt“-Taste, Zeitachse, Jetzt-Linie, Senderspalte; Bedienung mit Maus und Pfeiltasten.
+- Detailansicht einer Sendung mit Zeit, Folge, Kategorie und Beschreibung sowie „Sender einschalten“.
+
+### Changed
+- Formulare für Adressen zeigen eigene deutsche Fehlermeldungen statt der Browser-Hinweise.
+
 ## [0.2.0] – 2026-12-12
 
 ### Added

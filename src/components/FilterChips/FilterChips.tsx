@@ -12,11 +12,13 @@ export interface FilterChipsProps<T extends string> {
   options: FilterOption<T>[];
   value: T;
   onChange: (value: T) => void;
+  /** Einzeilig und horizontal scrollbar statt umbrechend. */
+  scroll?: boolean;
 }
 
-export function FilterChips<T extends string>({ label, options, value, onChange }: FilterChipsProps<T>): ReactElement {
+export function FilterChips<T extends string>({ label, options, value, onChange, scroll = false }: FilterChipsProps<T>): ReactElement {
   return (
-    <div className={styles.chips} role="radiogroup" aria-label={label}>
+    <div className={styles.chips} role="radiogroup" aria-label={label} data-scroll={scroll}>
       {options.map((o) => (
         <button key={o.id} type="button" role="radio" aria-checked={o.id === value} className={styles.chip} onClick={() => onChange(o.id)}>
           {o.label}

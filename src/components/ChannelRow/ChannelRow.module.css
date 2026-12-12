@@ -59,6 +59,7 @@
 
 .text {
   display: grid;
+  flex: 1;
   gap: var(--space-0-5);
   min-width: 0;
 }

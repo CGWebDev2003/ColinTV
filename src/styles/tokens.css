@@ -67,10 +67,10 @@
   --size-wordmark: clamp(104px, 18vw, 148px);
   --size-panel: min(100%, 960px);
   --size-dialog: min(100%, 560px);
-  --size-guide-channel: clamp(120px, 22vw, 240px);
+  --size-guide-channel: clamp(96px, 22vw, 240px);
   --size-guide-row: 64px;
   --size-guide-header: 40px;
-  --guide-px-per-min: 6px;
+  --guide-px-per-min: 4px;
 
   /* Radien */
   --radius-sm: 6px;
@@ -124,4 +124,11 @@
   --z-view: 40;
   --z-dialog: 50;
   --z-toast: 60;
+}
+
+/* Guide: auf größeren Fenstern mehr Platz pro Minute */
+@media (--bp-md) {
+  :root {
+    --guide-px-per-min: 6px;
+  }
 }

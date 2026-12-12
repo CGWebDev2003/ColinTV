@@ -12,6 +12,7 @@ import wordmark from './assets/wordmark.webp';
 import styles from './App.module.css';
 
 const Settings = lazy(() => import('./components/Settings/Settings'));
+const Guide = lazy(() => import('./components/Guide/Guide'));
 
 function Shell(): ReactElement {
   const { snapshot, view, setView } = useApp();
@@ -30,7 +31,7 @@ function Shell(): ReactElement {
     <div className={styles.app} data-fullscreen={fullscreen.isFullscreen}>
       <div className={styles.background} inert={view !== 'tv'}>
         {!fullscreen.isFullscreen && (
-          <TopBar onOpenSettings={() => setView('settings')}>
+          <TopBar onOpenGuide={() => setView('guide')} onOpenSettings={() => setView('settings')}>
             <ListSwitcher />
           </TopBar>
         )}
@@ -45,6 +46,11 @@ function Shell(): ReactElement {
           )}
         </main>
       </div>
+      {view === 'guide' && (
+        <Suspense fallback={null}>
+          <Guide onClose={() => setView('tv')} />
+        </Suspense>
+      )}
       {view === 'settings' && (
         <Suspense fallback={null}>
           <Settings onClose={() => setView('tv')} />

@@ -1,6 +1,6 @@
 // Manueller Praxistest: startet die App mit echten Quellen (Standard-Datenordner in .tmp) und
 // speichert Screenshots bei 375, 768 und 1440 px Breite.
-// Aufruf: xvfb-run -a node tests/e2e/screens.mjs <ausgabe> [tv | settings:<Reiter>]
+// Aufruf: xvfb-run -a node tests/e2e/screens.mjs <ausgabe> [tv | guide | settings:<Reiter>]
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { launch, setWindowSize, tmp, videoTime, waitFor } from './harness.mjs';
@@ -15,12 +15,18 @@ const { app, win, errors } = await launch(dataDir);
 try {
   await waitFor(async () => (await win.locator('li[data-channel-id]').count()) > 10, { timeout: 60_000, message: 'Senderliste lädt nicht' });
   const playing = await waitFor(async () => (await videoTime(win)) > 2, { timeout: 30_000 }).then(() => true, () => false);
-  console.log('Sender:', await win.locator('li[data-channel-id]').count(), '| Wiedergabe:', playing);
+  const epg = await waitFor(async () => (await win.evaluate(() => window.colintv.getSnapshot())).epg.updatedAt !== null, { timeout: 120_000 }).then(
+    () => true,
+    () => false,
+  );
+  const status = (await win.evaluate(() => window.colintv.getSnapshot())).epg;
+  console.log('Sender:', await win.locator('li[data-channel-id]').count(), '| Wiedergabe:', playing, '| EPG:', epg, `${status.matched}/${status.total}`, status.error ?? '');
   const sizes = [
     [375, 812],
     [768, 1024],
     [1440, 900],
   ];
+  if (mode === 'guide') await win.getByRole('button', { name: 'Programm (G)' }).click();
   if (mode === 'settings') {
     if (tab === 'Favoriten') {
       await win.evaluate(async () => {
