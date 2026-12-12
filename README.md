@@ -17,7 +17,8 @@ ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, f
 - **Player:** Vollbild, Lautstärke und Stumm. Steuerung und Mauszeiger blenden sich nach 3 Sekunden ohne Bewegung aus.
 - **Einblendung beim Umschalten:** Senderplatz, Logo, laufende Sendung mit Fortschritt und die nächste Sendung.
 - **Zappen wie mit der Fernbedienung:** Pfeiltasten, Senderplatz per Ziffern, Backspace für den letzten Sender (siehe [Bedienung](#bedienung)).
-- **Defekte Streams:** Ein Stream, der nicht startet, wird kurz erneut versucht und danach als „Offline“ markiert.
+- **Automatischer Fallback:** Hat ein Sender mehrere Adressen (zum Beispiel aus der [Fallback-Liste](#fallback-liste-ausweich-adressen-für-sender)), wechselt der Player sofort zur nächsten, wenn eine Adresse nicht startet oder während der Sendung abbricht. Die Adresse, die zuletzt lief, versucht ColinTV beim nächsten Einschalten zuerst.
+- **Defekte Streams:** Haben alle Adressen eines Senders versagt, folgen zwei kurze Neuversuche. Danach ist der Sender als „Offline“ markiert.
 - **Start mit dem letzten Sender:** Lautstärke, Stumm, gewählte Liste, der zuletzt gesehene Sender und der Zustand der Senderliste bleiben erhalten.
 
 ![Einblendung beim Umschalten mit Senderplatz, Logo und laufender Sendung](docs/screenshots/umschalten.webp)
@@ -44,7 +45,7 @@ ColinTV ist eine lokale Fernseh-App für Windows und Linux. Sie spielt legale, f
 - **Playlists:** M3U per Adresse oder Datei importieren, mehrere Quellen gleichzeitig. Gelesen werden `tvg-id`, `tvg-name`, `tvg-logo`, `group-title` und `#EXTVLCOPT` (`http-referrer`, `http-user-agent`). Beim ersten Start ist die Deutschland-Playlist von [iptv-org](https://github.com/iptv-org/iptv) eingetragen.
 - **Senderplätze:** Reihenfolge per Drag & Drop, Wunschnummer eintippen oder mit Alt + ↑/↓ verschieben. Sender lassen sich aus- und wieder einblenden. Einträge, deren Stream über eine nackte IP-Adresse läuft, werden beim Import automatisch ausgeblendet.
 - **Favoritenlisten:** beliebig viele Listen anlegen, umbenennen, sortieren und in der Kopfzeile umschalten. Das Zappen bleibt innerhalb der gewählten Liste.
-- **Fallback-Liste:** Ein Skript sammelt Ausweich-Adressen aus mehreren freien Playlists und prüft, welche erreichbar sind (siehe [Fallback-Liste](#fallback-liste-ausweich-adressen-für-sender)).
+- **Fallback-Liste:** Ein Skript sammelt Ausweich-Adressen aus mehreren freien Playlists und prüft, welche erreichbar sind. ColinTV wechselt bei einem Ausfall automatisch dorthin (siehe [Fallback-Liste](#fallback-liste-ausweich-adressen-für-sender)).
 
 <p>
   <img src="docs/screenshots/einstellungen-sender.webp" alt="Einstellungen › Sender: Plätze vergeben, sortieren und ausblenden" width="49%">
@@ -178,12 +179,13 @@ Das Zahnrad oben rechts öffnet die Einstellungen.
 
 ## Fallback-Liste: Ausweich-Adressen für Sender
 
-Einzelne Stream-Adressen fallen immer wieder aus oder sind regional gesperrt. Oft gibt es für denselben Sender aber weitere Adressen in anderen freien Playlists. Das Skript `npm run fallback` sammelt sie und prüft, welche erreichbar sind:
+Einzelne Stream-Adressen fallen immer wieder aus oder sind regional gesperrt. Oft gibt es für denselben Sender aber weitere Adressen in anderen freien Playlists. Das Skript `npm run fallback` sammelt sie und prüft, welche erreichbar sind. ColinTV nutzt die Ausweich-Adressen dann automatisch:
 
 1. Es lädt mehrere Playlists mit frei empfangbaren Sendern (siehe Tabelle unten).
 2. Es fasst die Einträge pro Sender zusammen, über `tvg-id` und den bereinigten Sendernamen. Regionalfenster wie „WDR Köln“ bleiben eigene Sender.
 3. Es prüft jede Adresse: Die HLS-Playlist und ihre erste Variante müssen abrufbar sein und Segmente enthalten. Referer und User-Agent aus der Quelle werden mitgeschickt.
-4. Es sortiert die Adressen pro Sender und schreibt eine Playlist mit der jeweils besten Adresse.
+4. Es sortiert die Adressen pro Sender und schreibt eine Playlist: die beste Adresse als Stream, die übrigen als Ausweich-Adressen.
+5. In ColinTV wechselt der Player bei einem Ausfall sofort zur nächsten Adresse und merkt sich die, die läuft.
 
 ### Ausführen
 
@@ -203,15 +205,16 @@ Die Prüfung dauert etwa eine Minute. Danach liegen im Ordner `fallback/`:
 
 | Datei | Inhalt |
 | --- | --- |
-| `colintv-de.m3u` | ein Eintrag pro Sender mit der besten Adresse, zum Import in ColinTV |
+| `colintv-de.m3u` | ein Eintrag pro Sender: beste Adresse plus Ausweich-Adressen, zum Import in ColinTV |
 | `alle-adressen-de.m3u` | alle Adressen pro Sender in Rangfolge, zum Durchprobieren, zum Beispiel in VLC |
 | `bericht-de.json` | Prüfergebnis jeder Adresse: erreichbar, HTTP-Status, Antwortzeit, Fehlergrund |
 
 ### In ColinTV verwenden
 
-1. **Einstellungen › Quellen › Datei wählen …** und `fallback/colintv-de.m3u` auswählen.
+1. **Einstellungen › Quellen › Datei wählen …** und `fallback/colintv-de.m3u` auswählen. Unter der Quelle steht dann zum Beispiel „375 Sender · 38 mit Ausweich-Adressen“.
 2. Die voreingestellte iptv-org-Quelle mit **Entfernen** löschen, sonst stehen die Sender doppelt in der Liste. Senderplätze und Favoriten gehören zur jeweiligen Quelle. Richte sie nach dem Wechsel deshalb einmal neu ein.
-3. Fällt später ein Sender aus, führst du `npm run fallback` erneut aus und klickst bei der Quelle auf **Neu laden**. ColinTV liest die Datei dann neu ein. Senderplätze, Favoriten und EPG-Zuordnung bleiben dabei erhalten.
+3. Fertig: Fällt eine Adresse aus, wechselt ColinTV von selbst. Während des Wechsels steht im Player zum Beispiel „ZDF: Adresse 2 von 3 wird versucht …“.
+4. Ab und zu lohnt es sich, `npm run fallback` erneut auszuführen und bei der Quelle auf **Neu laden** zu klicken. Dann kommen neue Adressen dazu und tote fallen weg. Senderplätze, Favoriten, EPG-Zuordnung und die gemerkte Adresse bleiben dabei erhalten.
 
 ### Quellen und Rangfolge
 
@@ -222,7 +225,7 @@ Die Prüfung dauert etwa eine Minute. Danach liegen im Ordner `fallback/`:
 | 3 | [iptv-org](https://github.com/iptv-org/iptv) | große Sammlung pro Land, mit Kategorien |
 | 4 | eigene Quellen (`--source`) | weitere Playlists, per Adresse oder Datei |
 
-Pro Sender stehen erreichbare Adressen vor ungeprüften und nicht erreichbaren. Danach entscheiden der Vorrang der Quelle, die Auflösung und die Antwortzeit.
+Pro Sender stehen erreichbare Adressen vor ungeprüften und nicht erreichbaren. Danach entscheiden der Vorrang der Quelle, die Auflösung und die Antwortzeit. Adressen, die bei der Prüfung nicht erreichbar waren, kommen nur dann in die ColinTV-Liste, wenn für den Sender gar keine Adresse erreichbar war.
 
 ### Optionen
 
@@ -245,6 +248,20 @@ Optionen stehen nach `--`, zum Beispiel `npm run fallback -- --only-online --sou
 - **Proxy:** Wenn alle Quellen mit einem Netzwerkfehler abbrechen und du hinter einem Proxy sitzt, startest du das Skript mit `NODE_USE_ENV_PROXY=1 npm run fallback`.
 - Das Skript verwirft Webseiten wie YouTube- oder Twitch-Links, weil ColinTV nur Streams abspielt.
 
+### Ausweich-Adressen in eigenen Playlists
+
+Das Format kannst du auch in eigenen Playlists nutzen. Die Ausweich-Adressen stehen in Rangfolge zwischen `#EXTINF` und der Hauptadresse, jede mit optionalem `http-referrer` und `http-user-agent`:
+
+```
+#EXTINF:-1 tvg-id="ZDF.de" group-title="Allgemein",ZDF
+#EXTVLCOPT:http-referrer=https://www.zdf.de/
+#COLINTV-FALLBACK:https://ausweich.example/zdf/master.m3u8 http-referrer="https://ausweich.example/"
+#COLINTV-FALLBACK:https://noch-eine.example/zdf.m3u8
+https://haupt.example/zdf/master.m3u8
+```
+
+Andere Player wie VLC überlesen die `#COLINTV-FALLBACK`-Zeilen und spielen die Hauptadresse. ColinTV übernimmt höchstens 10 Ausweich-Adressen pro Sender und verwirft solche mit nackter IP-Adresse.
+
 ## Datenordner
 
 | Variante | Ort |
@@ -260,7 +277,7 @@ Inhalt:
 | Datei | Inhalt |
 | --- | --- |
 | `sources.json` | Playlist-Quellen |
-| `channels.json` | Sender mit Platz, Sichtbarkeit, Status und EPG-Zuordnung |
+| `channels.json` | Sender mit Platz, Sichtbarkeit, Status, EPG-Zuordnung, Ausweich-Adressen und der Adresse, die zuletzt lief |
 | `favorites.json` | Favoritenlisten |
 | `settings.json` | EPG-Adresse und Dauer der Einblendung |
 | `state.json` | Lautstärke, Stumm, letzter Sender, gewählte Liste, Senderliste ein- oder ausgeklappt |
