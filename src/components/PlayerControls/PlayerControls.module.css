@@ -1,0 +1,100 @@
+.controls {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: var(--z-controls);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-3) var(--space-3);
+  background: var(--color-scrim-bottom);
+  transition:
+    opacity var(--duration-med) var(--ease-out),
+    transform var(--duration-med) var(--ease-out);
+}
+
+.controls[data-hidden='true'] {
+  opacity: 0;
+  transform: translateY(var(--space-2));
+  pointer-events: none;
+}
+
+.channel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-semibold);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.volume {
+  display: none;
+  appearance: none;
+  width: clamp(80px, 12vw, 140px);
+  height: var(--size-touch);
+  background: transparent;
+  cursor: pointer;
+}
+
+.volume::-webkit-slider-runnable-track {
+  height: var(--size-progress);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--color-accent-2) 0 var(--level), var(--color-border-strong) var(--level) 100%);
+}
+
+.volume::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-top: calc((var(--size-progress) - var(--space-4)) / 2);
+  border-radius: var(--radius-pill);
+  background: var(--color-text);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.volume:hover::-webkit-slider-thumb,
+.volume:active::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.volume:focus-visible {
+  box-shadow: none;
+}
+
+.volume:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--shadow-focus);
+}
+
+@media (--bp-sm) {
+  .volume {
+    display: block;
+  }
+}
+
+@media (--bp-md) {
+  .controls {
+    padding: var(--space-12) var(--space-6) var(--space-5);
+  }
+}

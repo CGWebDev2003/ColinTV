@@ -1,0 +1,34 @@
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-elevated);
+  border-bottom: var(--space-px) solid var(--color-border);
+}
+
+.wordmark {
+  flex: none;
+  width: var(--size-wordmark);
+  height: auto;
+  user-select: none;
+}
+
+.center {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-1);
+  flex: none;
+}
+
+@media (--bp-md) {
+  .topBar {
+    padding: var(--space-3) var(--space-5);
+  }
+}

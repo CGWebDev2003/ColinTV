@@ -1,11 +1,56 @@
-import type { ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement } from 'react';
+import { ChannelList } from './components/ChannelList/ChannelList';
+import { Player } from './components/Player/Player';
+import { Spinner } from './components/Spinner/Spinner';
+import { Toasts } from './components/Toasts/Toasts';
+import { TopBar } from './components/TopBar/TopBar';
+import { useFullscreen } from './hooks/useFullscreen';
+import { AppProvider, useApp } from './state/AppState';
 import wordmark from './assets/wordmark.webp';
 import styles from './App.module.css';
 
+const Settings = lazy(() => import('./components/Settings/Settings'));
+
+function Shell(): ReactElement {
+  const { snapshot, view, setView } = useApp();
+  const fullscreen = useFullscreen();
+
+  if (!snapshot) {
+    return (
+      <div className={styles.splash}>
+        <img className={styles.splashLogo} src={wordmark} alt="ColinTV" width={720} height={236} />
+        <Spinner size="lg" label="ColinTV startet" />
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.app} data-fullscreen={fullscreen.isFullscreen}>
+      {!fullscreen.isFullscreen && <TopBar onOpenSettings={() => setView('settings')} />}
+      <main className={styles.stage}>
+        <div className={styles.playerArea}>
+          <Player isFullscreen={fullscreen.isFullscreen} onToggleFullscreen={fullscreen.toggle} />
+        </div>
+        {!fullscreen.isFullscreen && (
+          <aside className={styles.sidebar}>
+            <ChannelList />
+          </aside>
+        )}
+      </main>
+      {view === 'settings' && (
+        <Suspense fallback={null}>
+          <Settings onClose={() => setView('tv')} />
+        </Suspense>
+      )}
+      <Toasts />
+    </div>
+  );
+}
+
 export function App(): ReactElement {
   return (
-    <div className={styles.app}>
-      <img className={styles.wordmark} src={wordmark} alt="ColinTV" width={720} height={236} />
-    </div>
+    <AppProvider>
+      <Shell />
+    </AppProvider>
   );
 }

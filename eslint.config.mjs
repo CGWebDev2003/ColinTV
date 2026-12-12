@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-electron', 'release', 'node_modules', 'data', 'test-results', '.superpowers'] },
+  { ignores: ['dist', 'dist-electron', 'release', 'node_modules', 'data', 'test-results', '.superpowers', 'tests/e2e/.tmp'] },
   js.configs.recommended,
   ...tseslint.configs.strict,
   {
@@ -22,5 +22,10 @@ export default tseslint.config(
   {
     files: ['**/*.{js,mjs}'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // E2E-Skripte reichen Funktionen per page.evaluate() in den Renderer.
+    files: ['tests/e2e/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
 );

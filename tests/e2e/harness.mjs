@@ -1,0 +1,138 @@
+// Gemeinsame Werkzeuge für die E2E-Tests: HLS-Fixture, lokaler Testserver, App-Start.
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { _electron as electron } from 'playwright-core';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+export const root = path.resolve(here, '../..');
+const tmp = path.join(here, '.tmp');
+const hlsDir = path.join(tmp, 'hls');
+
+/** Erzeugt einmalig einen 30-s-HLS-Teststream (Testbild + Ton) mit ffmpeg. */
+export async function ensureHlsFixture() {
+  if (existsSync(path.join(hlsDir, 'index.m3u8'))) return;
+  await mkdir(hlsDir, { recursive: true });
+  const r = spawnSync('ffmpeg', [
+    '-y', '-loglevel', 'error',
+    '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=25',
+    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000',
+    '-t', '30', '-c:v', 'libx264', '-profile:v', 'baseline', '-pix_fmt', 'yuv420p', '-g', '50',
+    '-c:a', 'aac', '-b:a', '96k',
+    '-f', 'hls', '-hls_time', '2', '-hls_playlist_type', 'vod',
+    path.join(hlsDir, 'index.m3u8'),
+  ], { stdio: 'inherit' });
+  if (r.status !== 0) throw new Error('ffmpeg konnte den HLS-Teststream nicht erzeugen');
+}
+
+const MIME = { '.m3u8': 'application/vnd.apple.mpegurl', '.ts': 'video/mp2t', '.m3u': 'audio/x-mpegurl', '.xml': 'application/xml' };
+
+/** Startet den Testserver. Er sendet bewusst KEINE CORS-Header. */
+export async function startServer(extraRoutes = {}, port = 0) {
+  const requests = [];
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    requests.push({ path: url.pathname, referer: req.headers.referer ?? null, ua: req.headers['user-agent'] ?? null });
+    const extra = extraRoutes[url.pathname];
+    if (extra) return extra(req, res, base);
+    let file = null;
+    if (url.pathname.startsWith('/hls/')) file = path.join(hlsDir, path.basename(url.pathname));
+    if (url.pathname.startsWith('/ref/')) {
+      if (req.headers.referer !== 'https://ref.example/') {
+        res.writeHead(403);
+        return res.end('Referer fehlt');
+      }
+      file = path.join(hlsDir, path.basename(url.pathname));
+    }
+    if (!file || !existsSync(file)) {
+      res.writeHead(404);
+      return res.end('not found');
+    }
+    res.writeHead(200, { 'content-type': MIME[path.extname(file)] ?? 'application/octet-stream' });
+    res.end(await readFile(file));
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  const actualPort = server.address().port;
+  const base = `http://localhost:${actualPort}`;
+  return { server, base, port: actualPort, requests, close: () => new Promise((r) => { server.closeAllConnections(); server.close(r); }) };
+}
+
+export function playlist(base, port) {
+  return [
+    '#EXTM3U',
+    `#EXTINF:-1 tvg-id="Testbild.de@SD" tvg-logo="${base}/missing-logo.png" group-title="Test",Testbild`,
+    `${base}/hls/index.m3u8`,
+    '#EXTINF:-1 tvg-id="RefTV.de" group-title="Test",Referer TV',
+    '#EXTVLCOPT:http-referrer=https://ref.example/',
+    `${base}/ref/index.m3u8`,
+    '#EXTINF:-1 tvg-id="Kaputt.de" group-title="Test",Kaputt TV',
+    `${base}/broken/index.m3u8`,
+    '#EXTINF:-1 tvg-id="PayTV.de" group-title="Sport",Pay TV',
+    `http://127.0.0.1:${port}/hls/index.m3u8`,
+    '',
+  ].join('\n');
+}
+
+/** Legt einen frischen Datenordner an, dessen einzige Quelle die Test-Playlist ist. */
+export async function makeDataDir(base, settings = {}) {
+  const dir = await mkdtemp(path.join(tmpdir(), 'colintv-e2e-'));
+  await writeFile(
+    path.join(dir, 'sources.json'),
+    JSON.stringify({ version: 1, sources: [{ id: 'fixture', name: 'Testliste', kind: 'url', location: `${base}/playlist.m3u`, lastLoadedAt: null, lastError: null }] }),
+  );
+  await writeFile(path.join(dir, 'settings.json'), JSON.stringify({ epgUrl: `${base}/epg.xml`, osdSeconds: 4, ...settings }));
+  return dir;
+}
+
+export async function launch(dataDir) {
+  const app = await electron.launch({
+    args: [root],
+    cwd: root,
+    env: { ...process.env, COLINTV_DATA_DIR: dataDir, VITE_DEV_SERVER_URL: '' },
+  });
+  const win = await app.firstWindow();
+  const errors = [];
+  win.on('pageerror', (e) => errors.push(String(e)));
+  win.on('console', (m) => {
+    if (m.type() === 'error' && !m.text().includes('Failed to load resource')) errors.push(m.text());
+  });
+  await win.waitForLoadState('domcontentloaded');
+  return { app, win, errors };
+}
+
+export async function setWindowSize(app, width, height) {
+  await app.evaluate(({ BrowserWindow }, [w, h]) => {
+    const win = BrowserWindow.getAllWindows()[0];
+    win?.setMinimumSize(320, 480);
+    win?.setContentSize(w, h);
+  }, [width, height]);
+}
+
+export async function videoTime(win) {
+  return win.evaluate(() => document.querySelector('video')?.currentTime ?? 0);
+}
+
+export async function waitFor(fn, { timeout = 20_000, interval = 250, message = 'Bedingung nicht erfüllt' } = {}) {
+  const end = Date.now() + timeout;
+  let last;
+  while (Date.now() < end) {
+    try {
+      last = await fn();
+      if (last) return last;
+    } catch (e) {
+      last = e;
+    }
+    await new Promise((r) => setTimeout(r, interval));
+  }
+  throw new Error(`${message} (zuletzt: ${String(last)})`);
+}
+
+export async function readJson(dir, name) {
+  return JSON.parse(await readFile(path.join(dir, name), 'utf8'));
+}
+
+export { tmp };

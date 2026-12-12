@@ -19,6 +19,7 @@ export function createMainWindow(): BrowserWindow {
       sandbox: true,
       webSecurity: true,
       spellcheck: false,
+      autoplayPolicy: 'no-user-gesture-required',
     },
   });
 
