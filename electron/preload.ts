@@ -21,6 +21,7 @@ const api: ColinApi = {
     move: (id, position) => invoke(IPC.channelsMove, id, position),
     setHidden: (id, hidden) => invoke(IPC.channelsSetHidden, id, hidden),
     setStatus: (id, status) => invoke(IPC.channelsSetStatus, id, status),
+    markPlaying: (id, url) => invoke(IPC.channelsMarkPlaying, id, url),
     setEpgOverride: (id, epgId) => invoke(IPC.channelsSetEpgOverride, id, epgId),
   },
   favorites: {
@@ -31,7 +32,7 @@ const api: ColinApi = {
     move: (listId, channelId, index) => invoke(IPC.favoritesMove, listId, channelId, index),
   },
   player: {
-    prepare: (channelId) => invoke(IPC.playerPrepare, channelId),
+    prepare: (channelId, url) => invoke(IPC.playerPrepare, channelId, url),
   },
   state: {
     update: (patch) => invoke(IPC.stateUpdate, patch),

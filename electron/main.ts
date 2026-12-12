@@ -17,7 +17,10 @@ protocol.registerSchemesAsPrivileged([{ scheme: LOGO_SCHEME, privileges: { stand
 // Manche Stream-Server lehnen den Electron-User-Agent ab: wie ein normaler Chrome auftreten.
 app.userAgentFallback = app.userAgentFallback.replace(/ Electron\/\S+/, '').replace(/ colintv\/\S+/i, '');
 
-if (!app.requestSingleInstanceLock()) app.quit();
+// app.quit() beendet erst asynchron: Die zweite Instanz darf start() gar nicht erst erreichen,
+// sonst legt sie Dateien im Datenordner an (Schreibprobe, Standarddateien).
+const isFirstInstance = app.requestSingleInstanceLock();
+if (!isFirstInstance) app.quit();
 
 let mainWindow: BrowserWindow | null = null;
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
@@ -87,9 +90,11 @@ async function start(): Promise<void> {
     .then(() => epg.start());
 }
 
-app.whenReady().then(start).catch((err: unknown) => {
-  console.error('ColinTV konnte nicht starten', err);
-  app.quit();
-});
+if (isFirstInstance) {
+  app.whenReady().then(start).catch((err: unknown) => {
+    console.error('ColinTV konnte nicht starten', err);
+    app.quit();
+  });
+}
 
 app.on('window-all-closed', () => app.quit());

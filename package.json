@@ -1,12 +1,13 @@
 {
   "name": "colintv",
   "productName": "ColinTV",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Lokale Fernseh-App für legale, frei verfügbare TV-Livestreams (M3U/HLS).",
   "author": "ColinTV",
   "license": "UNLICENSED",
   "main": "dist-electron/main.cjs",
+  "desktopName": "colintv.desktop",
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
@@ -17,8 +18,10 @@
     "test": "vitest run",
     "e2e": "npm run -s build && node tests/e2e/run.mjs",
     "dist:win": "npm run build && electron-builder --win portable --x64",
+    "dist:linux": "npm run build && electron-builder --linux AppImage --x64",
     "dist:dir": "npm run build && electron-builder --dir",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "fallback": "node scripts/fallback-playlist.mjs"
   },
   "devDependencies": {
     "@csstools/postcss-global-data": "^4.0.0",
@@ -77,9 +80,22 @@
       "artifactName": "ColinTV-${version}-portable.exe"
     },
     "linux": {
-      "target": "dir",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icons",
-      "category": "AudioVideo"
+      "category": "AudioVideo",
+      "synopsis": "Lokale Fernseh-App für frei verfügbare TV-Livestreams",
+      "syncDesktopName": true
+    },
+    "appImage": {
+      "artifactName": "ColinTV-${version}-${arch}.AppImage",
+      "executableArgs": []
     }
   }
 }

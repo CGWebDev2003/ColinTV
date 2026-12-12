@@ -5,7 +5,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { root, waitFor } from './harness.mjs';
+import { readJson, root, setWindowSize, waitFor } from './harness.mjs';
 import { row, withApp } from './player.e2e.mjs';
 
 const isFullscreen = (win) => win.evaluate(() => document.fullscreenElement !== null);
@@ -30,6 +30,48 @@ export const tests = {
       await waitFor(async () => !(await isFullscreen(win)), { message: 'F verlässt den Vollbildmodus nicht' });
       await waitFor(() => sidebar(win).isVisible(), { message: 'Liste fehlt nach dem Vollbild' });
     });
+  },
+
+  async 'Senderliste lässt sich ein- und ausklappen und bleibt nach dem Neustart eingeklappt'() {
+    const playerWidth = (win) => win.locator('main > div').first().evaluate((el) => el.getBoundingClientRect().width);
+    const { dir, port } = await withApp(async ({ app, win, dir: dataDir, errors }) => {
+      await setWindowSize(app, 1440, 900);
+      await waitFor(async () => (await row(win, 'Testbild').getAttribute('data-active')) === 'true');
+      const toggle = win.getByRole('button', { name: 'Senderliste ausblenden (S)' });
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      assert.equal(await toggle.getAttribute('aria-controls'), await sidebar(win).getAttribute('id'));
+      const before = await playerWidth(win);
+
+      await toggle.click();
+      await waitFor(async () => !(await sidebar(win).isVisible()), { message: 'Klick klappt die Liste nicht ein' });
+      const expand = win.getByRole('button', { name: 'Senderliste einblenden (S)' });
+      assert.equal(await expand.getAttribute('aria-expanded'), 'false');
+      await waitFor(async () => (await playerWidth(win)) > before + 100, { message: 'Player nutzt die frei gewordene Breite nicht' });
+
+      await win.keyboard.press('s');
+      await waitFor(() => sidebar(win).isVisible(), { message: 'S klappt die Liste nicht wieder aus' });
+      await win.keyboard.press('s');
+      await waitFor(async () => !(await sidebar(win).isVisible()), { message: 'S klappt die Liste nicht ein' });
+      await waitFor(async () => (await readJson(dataDir, 'state.json')).sidebarCollapsed === true, { message: 'Zustand nicht gespeichert' });
+
+      // Im Vollbild holt S die Liste als Overlay herein, obwohl sie eingeklappt ist.
+      await win.keyboard.press('f');
+      await waitFor(() => isFullscreen(win));
+      await win.keyboard.press('s');
+      await waitFor(() => sidebar(win).isVisible(), { message: 'S zeigt die Liste im Vollbild nicht' });
+      await win.keyboard.press('s');
+      await waitFor(async () => !(await sidebar(win).isVisible()), { message: 'S verbirgt die Liste im Vollbild nicht' });
+      await win.keyboard.press('f');
+      await waitFor(async () => !(await isFullscreen(win)));
+      assert.deepEqual(errors, []);
+    });
+    await withApp(
+      async ({ win }) => {
+        await waitFor(() => win.getByRole('button', { name: 'Senderliste einblenden (S)' }).isVisible(), { message: 'Eingeklappter Zustand geht beim Neustart verloren' });
+        assert.equal(await sidebar(win).isVisible(), false);
+      },
+      { dataDir: dir, port },
+    );
   },
 
   async 'Fehlgeschlagene EPG-Aktualisierung erscheint als Hinweis'() {

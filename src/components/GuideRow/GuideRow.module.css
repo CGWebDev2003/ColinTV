@@ -34,8 +34,9 @@
   background: var(--color-surface-3);
 }
 
+/* Halbtransparenter Akzent auf deckendem Grund: Sendungen, die unter der festen Spalte durchscrollen, scheinen nicht durch. */
 .row[data-active='true'] .channel {
-  background: var(--color-accent-soft);
+  background: linear-gradient(var(--color-accent-soft), var(--color-accent-soft)), var(--color-bg-elevated);
   box-shadow: inset var(--space-1) 0 0 var(--color-accent);
 }
 

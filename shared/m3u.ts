@@ -1,9 +1,17 @@
-import type { M3uEntry, StreamHeaders } from './types';
+import type { M3uEntry, StreamHeaders, StreamVariant } from './types';
+
+/**
+ * Ausweich-Adresse eines Eintrags, zwischen #EXTINF und der Adresszeile:
+ *   #COLINTV-FALLBACK:https://alt.example/zdf.m3u8 http-referrer="https://www.zdf.de/" http-user-agent="…"
+ * Andere Player überlesen die Zeile als Kommentar und spielen die Hauptadresse.
+ */
+export const FALLBACK_DIRECTIVE = '#COLINTV-FALLBACK:';
 
 interface PendingInfo {
   attrs: Map<string, string>;
   title: string;
   headers: StreamHeaders;
+  fallbacks: StreamVariant[];
 }
 
 /** Splittet eine #EXTINF-Zeile am ersten Komma außerhalb von Anführungszeichen. */
@@ -47,6 +55,21 @@ function headersFromAttrs(attrs: Map<string, string>): StreamHeaders {
   return headers;
 }
 
+/** Liest eine #COLINTV-FALLBACK-Zeile; null, wenn keine http(s)-Adresse darin steht. */
+function parseFallback(line: string): StreamVariant | null {
+  const rest = line.slice(FALLBACK_DIRECTIVE.length).trim();
+  const space = rest.search(/\s/);
+  const url = space < 0 ? rest : rest.slice(0, space);
+  if (!/^https?:\/\//i.test(url)) return null;
+  return { url, headers: headersFromAttrs(parseAttributes(space < 0 ? '' : rest.slice(space))) };
+}
+
+/** Schreibt eine Ausweich-Adresse als #COLINTV-FALLBACK-Zeile (Gegenstück zu parseFallback). */
+export function formatFallback(variant: StreamVariant): string {
+  const attr = (key: string, value: string | undefined): string => (value ? ` ${key}="${value.replace(/"/g, '')}"` : '');
+  return `${FALLBACK_DIRECTIVE}${variant.url.replace(/\s/g, '%20')}${attr('http-referrer', variant.headers.referrer)}${attr('http-user-agent', variant.headers.userAgent)}`;
+}
+
 function applyVlcOpt(line: string, headers: StreamHeaders): void {
   const opt = line.slice('#EXTVLCOPT:'.length);
   const eq = opt.indexOf('=');
@@ -60,7 +83,7 @@ function applyVlcOpt(line: string, headers: StreamHeaders): void {
 
 /**
  * Parst eine M3U/M3U8-Playlist. Liest tvg-id, tvg-name, tvg-logo, group-title,
- * http-referrer/http-user-agent (Attribut) und #EXTVLCOPT.
+ * http-referrer/http-user-agent (Attribut), #EXTVLCOPT und Ausweich-Adressen (#COLINTV-FALLBACK).
  */
 export function parseM3u(text: string): M3uEntry[] {
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -78,11 +101,16 @@ export function parseM3u(text: string): M3uEntry[] {
     if (line.startsWith('#EXTINF')) {
       const { attrPart, title } = splitExtinf(line);
       const attrs = parseAttributes(attrPart);
-      pending = { attrs, title, headers: headersFromAttrs(attrs) };
+      pending = { attrs, title, headers: headersFromAttrs(attrs), fallbacks: [] };
       continue;
     }
     if (line.startsWith('#EXTVLCOPT:')) {
       if (pending) applyVlcOpt(line, pending.headers);
+      continue;
+    }
+    if (line.startsWith(FALLBACK_DIRECTIVE)) {
+      const variant = parseFallback(line);
+      if (pending && variant) pending.fallbacks.push(variant);
       continue;
     }
     if (line.startsWith('#')) continue;
@@ -98,6 +126,7 @@ export function parseM3u(text: string): M3uEntry[] {
       tvgLogo: attrs.get('tvg-logo') ?? '',
       groupTitle: attrs.get('group-title') ?? '',
       headers: pending ? { ...pending.headers } : {},
+      fallbacks: pending ? pending.fallbacks : [],
     });
     pending = null;
   }

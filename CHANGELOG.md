@@ -4,6 +4,20 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [1.1.0] – 2026-12-12
+
+### Added
+- Fallback-Liste: `npm run fallback` lädt die Playlists von Kodinerds, Free-TV und iptv-org (Land per `--country de|at|ch`, weitere per `--source`), fasst sie pro Sender zusammen und prüft jede Stream-Adresse auf Erreichbarkeit. Ergebnis: `colintv-<land>.m3u` zum Import, mit der besten Adresse pro Sender und den übrigen als Ausweich-Adressen, `alle-adressen-<land>.m3u` mit allen Adressen in Rangfolge und `bericht-<land>.json` mit dem Prüfergebnis. Regionalfenster wie „WDR Köln“ bleiben eigene Sender.
+- Automatischer Fallback: Ein Sender kann mehrere Adressen haben (`#COLINTV-FALLBACK`-Zeilen in der Playlist, wie sie `npm run fallback` schreibt; andere Player überlesen sie). Startet eine Adresse nicht oder bricht sie ab, wechselt der Player sofort zur nächsten, mit deren eigenem Referer und User-Agent. Erst wenn in drei Runden alle Adressen versagt haben, gilt der Sender als offline. Die Adresse, die zuletzt lief, wird in `channels.json` gemerkt und beim nächsten Einschalten zuerst versucht. Ältere `channels.json` bleiben gültig. Einstellungen › Quellen zeigt, wie viele Sender Ausweich-Adressen haben.
+- Die Senderliste lässt sich ein- und ausklappen, über die Taste links in der Kopfzeile oder mit **S**. Der Player nutzt dann das ganze Fenster. Der Zustand bleibt nach einem Neustart erhalten (`sidebarCollapsed` in `state.json`, ältere Dateien bleiben gültig). Im Vollbild blendet **S** die Liste als Overlay ein und aus.
+- Linux-Build: `npm run dist:linux` erzeugt `release/ColinTV-<Version>-x86_64.AppImage`. Die Daten liegen im Ordner `data` neben dem AppImage. Der Praxistest `tests/e2e/packaged.mjs appimage` startet das AppImage und prüft Datenordner und Renderer-Sicherheit. Die Chromium-Sandbox bleibt an. Der Starter des AppImage schaltet sie nur ab, wenn das System keine User-Namespaces erlaubt (z. B. Ubuntu ab 24.04).
+- README mit Screenshots, Installation für Windows und Linux, Anleitung zur Fallback-Liste und allen Befehlen. `tests/e2e/readme-screens.mjs` erzeugt die Screenshots neu.
+
+### Fixed
+- Im Programmguide schimmern Sendungen nicht mehr durch die Senderspalte der aktiven Zeile.
+- Ohne Favoritenliste stehen Programm und Einstellungen in der Kopfzeile wieder rechts statt direkt neben dem Logo.
+- Ein zweiter Start, während ColinTV schon läuft, holt nur das laufende Fenster nach vorn und legt keine Dateien mehr im Datenordner an. Vorher lief der Start der zweiten Instanz kurz an, bevor sie sich beendete.
+
 ## [1.0.0] – 2026-12-12
 
 ### Added

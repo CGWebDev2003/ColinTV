@@ -29,6 +29,9 @@ export interface AppContextValue {
   muted: boolean;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
+  /** Senderliste eingeklappt (gilt außerhalb des Vollbilds) */
+  sidebarCollapsed: boolean;
+  toggleSidebar: () => void;
   toasts: Toast[];
   notify: (kind: ToastKind, text: string) => void;
   dismissToast: (id: number) => void;
@@ -50,6 +53,7 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
   const [view, setView] = useState<View>('tv');
   const [volume, setVolumeState] = useState(0.8);
   const [muted, setMuted] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const currentRef = useRef<string | null>(null);
   const toastSeq = useRef(0);
@@ -69,6 +73,7 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
         setSnapshot(s);
         setVolumeState(s.state.volume);
         setMuted(s.state.muted);
+        setSidebarCollapsed(s.state.sidebarCollapsed ?? false);
       });
     const off = api().onSnapshot((s) => setSnapshot(s));
     return () => {
@@ -101,6 +106,13 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
     setMuted((m) => {
       void api().state.update({ muted: !m });
       return !m;
+    });
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed((c) => {
+      void api().state.update({ sidebarCollapsed: !c });
+      return !c;
     });
   }, []);
 
@@ -166,8 +178,8 @@ export function AppProvider({ children }: { children: ReactNode }): ReactElement
   }, [play]);
 
   const value = useMemo<AppContextValue>(
-    () => ({ snapshot, current, list, activeList, setActiveList, zapBy, playPrevious, view, setView, play, volume, muted, setVolume, toggleMute, toasts, notify, dismissToast }),
-    [snapshot, current, list, activeList, setActiveList, zapBy, playPrevious, view, play, volume, muted, setVolume, toggleMute, toasts, notify, dismissToast],
+    () => ({ snapshot, current, list, activeList, setActiveList, zapBy, playPrevious, view, setView, play, volume, muted, setVolume, toggleMute, sidebarCollapsed, toggleSidebar, toasts, notify, dismissToast }),
+    [snapshot, current, list, activeList, setActiveList, zapBy, playPrevious, view, play, volume, muted, setVolume, toggleMute, sidebarCollapsed, toggleSidebar, toasts, notify, dismissToast],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

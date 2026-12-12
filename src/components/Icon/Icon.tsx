@@ -22,6 +22,7 @@ const PATHS = {
   chevronRight: 'M9 5l7 7-7 7',
   chevronDown: 'M5 9l7 7 7-7',
   list: 'M8.5 6.5h12M8.5 12h12M8.5 17.5h12M4 6.5h.01M4 12h.01M4 17.5h.01',
+  sidebar: 'M3.5 5h17v14h-17zM9.5 5v14',
   alert: 'M12 3.5 2.5 20h19zM12 10v4.5M12 17.5h.01',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   search: 'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5',

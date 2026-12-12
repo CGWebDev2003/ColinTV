@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
-import { useHlsPlayer, RETRY_DELAYS_MS } from '../../hooks/useHlsPlayer';
+import { useHlsPlayer, RETRY_DELAYS_MS, type PlayerPhase } from '../../hooks/useHlsPlayer';
 import { useIdle } from '../../hooks/useIdle';
 import { useApp } from '../../state/AppState';
 import { Button } from '../Button/Button';
@@ -16,16 +16,24 @@ export interface PlayerProps {
 }
 
 const playerCallbacks = {
-  onPlaying: (id: string): void => void window.colintv.channels.setStatus(id, 'ok'),
+  onPlaying: (id: string, url: string): void => void window.colintv.channels.markPlaying(id, url),
   onOffline: (id: string): void => void window.colintv.channels.setStatus(id, 'offline'),
 };
+
+/** Text unter dem Spinner: welcher Versuch, und bei mehreren Adressen welche gerade dran ist. */
+function connectingMessage(name: string, phase: PlayerPhase, attempt: number, stream: number, streams: number): string {
+  const address = streams > 1 ? `Adresse ${stream + 1} von ${streams}` : '';
+  if (phase === 'retrying') return `Neuer Versuch ${attempt} von ${RETRY_DELAYS_MS.length}${address ? ` · ${address}` : ''} …`;
+  if (stream > 0) return `${name}: ${address} wird versucht …`;
+  return `${name} wird geladen …`;
+}
 
 export function Player({ isFullscreen, onToggleFullscreen, children }: PlayerProps): ReactElement {
   const { current, volume, muted, setVolume, toggleMute, snapshot } = useApp();
   const videoRef = useRef<HTMLVideoElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const idle = useIdle(rootRef);
-  const { phase, attempt, retry } = useHlsPlayer(videoRef, current, playerCallbacks);
+  const { phase, attempt, stream, streams, retry } = useHlsPlayer(videoRef, current, playerCallbacks);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -61,14 +69,16 @@ export function Player({ isFullscreen, onToggleFullscreen, children }: PlayerPro
             <ChannelLogo name={current.name} logo={current.logo} size="lg" />
           </span>
           <Spinner size="lg" />
-          <p className={styles.message}>{phase === 'retrying' ? `Neuer Versuch ${attempt} von ${RETRY_DELAYS_MS.length} …` : `${current.name} wird geladen …`}</p>
+          <p className={styles.message}>{connectingMessage(current.name, phase, attempt, stream, streams)}</p>
         </div>
       )}
 
       {current && phase === 'offline' && (
         <div className={styles.overlay} role="alert">
           <EmptyState compact icon="alert" title={`${current.name} ist nicht erreichbar`}>
-            <span className={styles.detail}>Der Stream antwortet nicht und wurde als offline markiert.</span>
+            <span className={styles.detail}>
+              {streams > 1 ? `Keine der ${streams} Adressen antwortet. Der Sender wurde als offline markiert.` : 'Der Stream antwortet nicht und wurde als offline markiert.'}
+            </span>
             <Button variant="primary" size="sm" icon="refresh" onClick={retry}>
               Erneut versuchen
             </Button>

@@ -2,21 +2,28 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ALL_CHANNELS, DEFAULT_PLAYLIST_NAME, DEFAULT_PLAYLIST_URL, DEFAULT_SETTINGS, DEFAULT_STATE } from '../shared/defaults';
-import { isAppState, isArrayOf, isChannel, isFavoriteList, isRecord, isSettings, isSource } from '../shared/guards';
+import { isAppState, isArrayOf, isFavoriteList, isRecord, isSettings, isSource, isStoredChannel } from '../shared/guards';
 import { parseM3u } from '../shared/m3u';
 import { moveToPosition, renumber } from '../shared/numbering';
-import type { AppStateFile, Channel, ChannelStatus, FavoriteList, ImportResult, Settings, Source } from '../shared/types';
+import { allStreams, validPreferredUrl } from '../shared/streams';
+import type { AppStateFile, Channel, ChannelStatus, FavoriteList, ImportResult, Settings, Source, StoredChannel } from '../shared/types';
 import { mergeChannels } from './playlist/import';
 import { JsonStore } from './store';
 
 export const DEFAULT_SOURCE_ID = 'iptv-org-de';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-interface ChannelsFile { version: 1; channels: Channel[] }
+interface ChannelsFile { version: 1; channels: StoredChannel[] }
 interface SourcesFile { version: 1; sources: Source[] }
 interface FavoritesFile { version: 1; lists: FavoriteList[] }
 
-const isChannelsFile = (v: unknown): v is ChannelsFile => isRecord(v) && v.version === 1 && isArrayOf(v.channels, isChannel);
+const isChannelsFile = (v: unknown): v is ChannelsFile => isRecord(v) && v.version === 1 && isArrayOf(v.channels, isStoredChannel);
+
+/** Ergänzt Felder, die ältere channels.json noch nicht kennen. */
+function fromStored(stored: StoredChannel): Channel {
+  const channel = { ...stored, fallbacks: stored.fallbacks ?? [] };
+  return { ...channel, preferredUrl: validPreferredUrl(channel, stored.preferredUrl ?? null) };
+}
 const isSourcesFile = (v: unknown): v is SourcesFile => isRecord(v) && v.version === 1 && isArrayOf(v.sources, isSource);
 const isFavoritesFile = (v: unknown): v is FavoritesFile => isRecord(v) && v.version === 1 && isArrayOf(v.lists, isFavoriteList);
 
@@ -77,7 +84,7 @@ export class AppRepository {
       this.settingsStore.load(),
       this.stateStore.load(),
     ]);
-    this.channels = renumber(channels.channels);
+    this.channels = renumber(channels.channels.map(fromStored));
     this.sources = sources.sources;
     this.favorites = favorites.lists;
     this.settings = settings;
@@ -189,6 +196,20 @@ export class AppRepository {
   async setStatus(id: string, status: ChannelStatus): Promise<void> {
     if (this.getChannel(id)?.status === status) return;
     await this.patchChannel(id, { status });
+  }
+
+  /**
+   * Der Player meldet, welche Adresse läuft. Der Sender gilt dann als erreichbar; läuft eine
+   * Ausweich-Adresse, wird sie gemerkt und beim nächsten Start zuerst versucht. Unbekannte Adressen
+   * ändern nichts an der gemerkten Adresse.
+   */
+  async markPlaying(id: string, url: string): Promise<void> {
+    const channel = this.getChannel(id);
+    if (!channel) return;
+    const known = allStreams(channel).some((v) => v.url === url);
+    const preferredUrl = known ? validPreferredUrl(channel, url) : channel.preferredUrl;
+    if (channel.status === 'ok' && channel.preferredUrl === preferredUrl) return;
+    await this.patchChannel(id, { status: 'ok', preferredUrl });
   }
 
   async setEpgOverride(id: string, epgId: string | null): Promise<void> {

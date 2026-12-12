@@ -9,6 +9,7 @@ export function entry(name: string, extra: Partial<M3uEntry> = {}): M3uEntry {
     tvgLogo: '',
     groupTitle: 'General',
     headers: {},
+    fallbacks: [],
     ...extra,
   };
 }
@@ -24,6 +25,8 @@ export function channel(id: string, number: number, extra: Partial<Channel> = {}
     group: '',
     url: `https://${id}.example/live.m3u8`,
     headers: {},
+    fallbacks: [],
+    preferredUrl: null,
     number,
     hidden: false,
     hiddenReason: null,

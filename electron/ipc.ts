@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import path from 'node:path';
 import { IPC } from '../shared/api';
+import { allStreams } from '../shared/streams';
 import type { ImportResult, Snapshot } from '../shared/types';
 import type { EpgService } from './epg/service';
 import type { AppRepository } from './repo';
@@ -44,6 +45,7 @@ export function registerIpc({ repo, epg, streams, snapshot, window }: IpcDeps): 
   ipcMain.handle(IPC.channelsMove, (_e, id: unknown, position: unknown) => repo.moveChannel(str(id), num(position)));
   ipcMain.handle(IPC.channelsSetHidden, (_e, id: unknown, hidden: unknown) => repo.setHidden(str(id), bool(hidden)));
   ipcMain.handle(IPC.channelsSetStatus, (_e, id: unknown, s: unknown) => repo.setStatus(str(id), status(s)));
+  ipcMain.handle(IPC.channelsMarkPlaying, (_e, id: unknown, url: unknown) => repo.markPlaying(str(id), str(url)));
   ipcMain.handle(IPC.channelsSetEpgOverride, (_e, id: unknown, epgId: unknown) => repo.setEpgOverride(str(id), strOrNull(epgId)));
 
   ipcMain.handle(IPC.favoritesCreate, (_e, name: unknown) => repo.createFavoriteList(str(name, 200)));
@@ -54,9 +56,12 @@ export function registerIpc({ repo, epg, streams, snapshot, window }: IpcDeps): 
     repo.moveFavorite(str(listId), str(channelId), num(index)),
   );
 
-  ipcMain.handle(IPC.playerPrepare, (_e, channelId: unknown) => {
+  ipcMain.handle(IPC.playerPrepare, (_e, channelId: unknown, url: unknown) => {
     const channel = repo.getChannel(str(channelId));
-    streams.setActive(channel?.headers ?? {});
+    const wanted = str(url);
+    // Nur Adressen, die zum Sender gehören, bekommen dessen Header.
+    const variant = channel ? allStreams(channel).find((v) => v.url === wanted) : undefined;
+    streams.setActive(variant?.headers ?? {});
   });
 
   ipcMain.handle(IPC.stateUpdate, (_e, patch: unknown) => repo.updateState(statePatch(patch)));

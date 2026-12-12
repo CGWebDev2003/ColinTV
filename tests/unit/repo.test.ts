@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { AppRepository, DEFAULT_SOURCE_ID } from '../../electron/repo';
@@ -83,6 +83,59 @@ describe('AppRepository', () => {
     expect(snap.channels[0]).toMatchObject({ name: 'ZDF', number: 1, hidden: true, hiddenReason: 'user' });
     expect(snap.state).toMatchObject({ lastChannelId: zdf.id, volume: 0.4 });
     JSON.parse(await readFile(path.join(dir, 'channels.json'), 'utf8'));
+  });
+
+  it('remembers a collapsed channel list', async () => {
+    const repo = await make();
+    expect(repo.snapshot().state.sidebarCollapsed).toBe(false);
+    await repo.updateState({ sidebarCollapsed: true });
+    const again = await make();
+    expect(again.snapshot().state.sidebarCollapsed).toBe(true);
+  });
+
+  it('keeps an older state.json without sidebarCollapsed instead of resetting it', async () => {
+    await writeFile(
+      path.join(dir, 'state.json'),
+      JSON.stringify({ volume: 0.3, muted: true, lastChannelId: 'abc', previousChannelId: null, activeListId: 'all' }),
+    );
+    const repo = await make();
+    expect(repo.snapshot().state).toMatchObject({ volume: 0.3, muted: true, lastChannelId: 'abc' });
+    expect(repo.snapshot().state.sidebarCollapsed).toBeUndefined();
+    expect((await readdir(dir)).some((f) => f.includes('corrupt'))).toBe(false);
+  });
+
+  describe('fallback addresses', () => {
+    const WITH_FALLBACK = [
+      '#EXTM3U',
+      '#EXTINF:-1 tvg-id="ZDF.de",ZDF',
+      '#COLINTV-FALLBACK:https://alt.example/zdf.m3u8 http-referrer="https://alt.example/"',
+      'https://zdf.example/live.m3u8',
+    ].join('\n');
+
+    it('markPlaying marks the channel ok and remembers a playing fallback across restarts', async () => {
+      responses.set(DEFAULT_PLAYLIST_URL, WITH_FALLBACK);
+      const repo = await make();
+      await repo.reloadSource(DEFAULT_SOURCE_ID);
+      const zdf = repo.snapshot().channels[0];
+      if (!zdf) throw new Error('ZDF fehlt');
+      expect(zdf.fallbacks).toEqual([{ url: 'https://alt.example/zdf.m3u8', headers: { referrer: 'https://alt.example/' } }]);
+
+      await repo.markPlaying(zdf.id, 'https://alt.example/zdf.m3u8');
+      expect((await make()).getChannel(zdf.id)).toMatchObject({ status: 'ok', preferredUrl: 'https://alt.example/zdf.m3u8' });
+
+      await repo.markPlaying(zdf.id, 'https://fremd.example/x.m3u8');
+      expect(repo.getChannel(zdf.id)?.preferredUrl).toBe('https://alt.example/zdf.m3u8');
+      await repo.markPlaying(zdf.id, 'https://zdf.example/live.m3u8');
+      expect(repo.getChannel(zdf.id)?.preferredUrl).toBeNull();
+    });
+
+    it('loads a channels.json from before fallbacks existed without resetting it', async () => {
+      const old = { id: 'abc', sourceId: DEFAULT_SOURCE_ID, name: 'ZDF', tvgId: 'ZDF.de', tvgName: '', logo: '', group: '', url: 'https://zdf.example/live.m3u8', headers: {}, number: 1, hidden: false, hiddenReason: null, status: 'ok', epgOverride: 'ZDF.de' };
+      await writeFile(path.join(dir, 'channels.json'), JSON.stringify({ version: 1, channels: [old] }));
+      const repo = await make();
+      expect(repo.getChannel('abc')).toEqual({ ...old, fallbacks: [], preferredUrl: null });
+      expect((await readdir(dir)).some((f) => f.includes('.corrupt'))).toBe(false);
+    });
   });
 
   it('unhiding clears the hidden reason', async () => {
