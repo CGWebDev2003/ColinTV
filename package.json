@@ -1,7 +1,7 @@
 {
   "name": "colintv",
   "productName": "ColinTV",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Lokale Fernseh-App für legale, frei verfügbare TV-Livestreams (M3U/HLS).",
   "author": "ColinTV",

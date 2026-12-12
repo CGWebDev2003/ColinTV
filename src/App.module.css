@@ -57,6 +57,43 @@
   grid-template-rows: 1fr;
 }
 
+/* Vollbild: schmale Zone am linken Rand öffnet die Senderliste als Overlay. */
+.edge {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--z-sidebar-overlay);
+  width: var(--space-4);
+}
+
+.sidebar[data-overlay='true'] {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: var(--z-sidebar-overlay);
+  width: min(var(--size-sidebar), calc(100% - var(--space-12)));
+  border-top: none;
+  border-right: var(--space-px) solid var(--color-border);
+  background: var(--color-bg-elevated);
+  box-shadow: var(--shadow-lg);
+  visibility: hidden;
+  transform: translateX(-100%);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    visibility 0s linear var(--duration-fast);
+}
+
+.sidebar[data-overlay='true'][data-open='true'] {
+  visibility: visible;
+  transform: none;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+@media (--reduced-motion) {
+  .sidebar[data-overlay='true'],
+  .sidebar[data-overlay='true'][data-open='true'] {
+    transition: none;
+  }
+}
+
 .app[data-fullscreen='true'] .playerArea {
   aspect-ratio: auto;
 }

@@ -21,7 +21,7 @@ export const ChannelRow = memo(function ChannelRow({ channel, active, onPlay, de
         <ChannelLogo name={channel.name} logo={channel.logo} />
         <span className={styles.text}>
           <span className={styles.name}>
-            {channel.name}
+            <span className={styles.nameText}>{channel.name}</span>
             {channel.status === 'offline' && <span className={styles.badge}>Offline</span>}
           </span>
           {detail ?? <span className={styles.group}>{channel.group || 'Ohne Kategorie'}</span>}

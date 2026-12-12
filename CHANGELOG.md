@@ -4,6 +4,21 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.4.0] – 2026-12-12
+
+### Added
+- Einblendung (OSD) beim Umschalten und beim Start: Senderplatz, Logo, Name, laufende Sendung mit Uhrzeit und Fortschritt, nächste Sendung. Blendet nach der eingestellten Dauer aus (2–10 Sekunden, Einstellungen › Info).
+- Tastatur wie eine Fernbedienung: ↑/↓ Sender wechseln, Zifferneingabe (1, 2 → Platz 12 nach kurzer Pause, Enter sofort), F Vollbild, M stumm, G Programm, Backspace letzter Sender, +/− Lautstärke, Esc zurück. Ein freier oder ausgeblendeter Platz meldet „Platz N nicht belegt“.
+- Im Vollbild holt die Maus am linken Rand die Senderliste als Overlay herein.
+- Hinweis, wenn die Programmdaten nicht geladen werden konnten.
+- Übersicht der Tastenkürzel unter Einstellungen › Info.
+
+### Changed
+- Senderwechsel blendet schneller ein (unter 200 ms).
+
+### Fixed
+- Lange Sendernamen verdrängen das „Offline“-Kennzeichen nicht mehr.
+
 ## [0.3.0] – 2026-12-12
 
 ### Added

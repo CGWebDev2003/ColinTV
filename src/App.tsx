@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactElement } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
 import { ChannelList } from './components/ChannelList/ChannelList';
 import { ListSwitcher } from './components/ListSwitcher/ListSwitcher';
 import { Osd } from './components/Osd/Osd';
@@ -21,6 +21,16 @@ function Shell(): ReactElement {
   const { snapshot, view, setView } = useApp();
   const fullscreen = useFullscreen();
   useKeyboard({ isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggle, exitFullscreen: fullscreen.exit });
+  // Im Vollbild holt die Maus am linken Rand die Senderliste als Overlay herein.
+  const [edgeOpen, setEdgeOpen] = useState(false);
+  const overlay = fullscreen.isFullscreen;
+  const overlayOpen = overlay && edgeOpen;
+
+  useEffect(() => {
+    const reset = (): void => setEdgeOpen(false);
+    document.addEventListener('fullscreenchange', reset);
+    return () => document.removeEventListener('fullscreenchange', reset);
+  }, []);
 
   if (!snapshot) {
     return (
@@ -44,11 +54,10 @@ function Shell(): ReactElement {
             <Player isFullscreen={fullscreen.isFullscreen} onToggleFullscreen={fullscreen.toggle} />
             <Osd />
           </div>
-          {!fullscreen.isFullscreen && (
-            <aside className={styles.sidebar}>
-              <ChannelList />
-            </aside>
-          )}
+          {overlay && <div className={styles.edge} aria-hidden="true" onPointerEnter={() => setEdgeOpen(true)} />}
+          <aside className={styles.sidebar} data-overlay={overlay} data-open={overlayOpen} inert={overlay && !overlayOpen} onPointerLeave={() => setEdgeOpen(false)}>
+            <ChannelList />
+          </aside>
         </main>
       </div>
       {view === 'guide' && (

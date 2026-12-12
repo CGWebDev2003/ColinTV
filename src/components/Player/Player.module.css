@@ -29,7 +29,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-4) var(--space-16);
   background: radial-gradient(circle at 50% 40%, var(--color-surface-2) 0%, var(--color-bg) 70%);
-  animation: fadeIn var(--duration-med) var(--ease-out);
+  animation: fadeIn var(--duration-fast) var(--ease-out);
 }
 
 .connecting {
