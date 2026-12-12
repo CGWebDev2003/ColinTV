@@ -26,7 +26,8 @@ Aufruf: npm run fallback -- [Optionen]
   -h, --help                 diese Hilfe
 
 Ergebnis im Zielordner:
-  colintv-<land>.m3u        ein Eintrag pro Sender mit der besten Adresse (in ColinTV importieren)
+  colintv-<land>.m3u        ein Eintrag pro Sender: beste Adresse plus Ausweich-Adressen, zu denen
+                            ColinTV automatisch wechselt (in ColinTV importieren)
   alle-adressen-<land>.m3u  alle Adressen pro Sender in Rangfolge (zum Durchprobieren, z. B. in VLC)
   bericht-<land>.json       Prüfergebnis jeder Adresse
 `;

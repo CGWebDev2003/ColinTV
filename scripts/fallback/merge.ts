@@ -1,6 +1,8 @@
 // Führt mehrere M3U-Quellen zu einer Senderliste zusammen: ein Sender, mehrere Stream-Adressen.
 import { normalizeId, normalizeName } from '../../shared/epg-match';
+import { formatFallback } from '../../shared/m3u';
 import { isBareIpUrl } from '../../shared/net';
+import { MAX_FALLBACKS } from '../../shared/streams';
 import type { M3uEntry, StreamHeaders } from '../../shared/types';
 
 export interface SourceSpec {
@@ -169,14 +171,19 @@ export function groupEntries(loaded: readonly LoadedSource[], options: GroupOpti
     const own = source.groups.length > 0 ? entries.filter((e) => source.groups.includes(e.groupTitle)) : entries;
     const ambiguous = ambiguousKeys(own);
     for (const e of own) {
-      if (!isPlayableUrl(e.url)) {
-        skipped.unsupported++;
-        continue;
-      }
-      if (!options.keepIp && isBareIpUrl(e.url)) {
-        skipped.ip++;
-        continue;
-      }
+      // Hauptadresse und Ausweich-Adressen (#COLINTV-FALLBACK, z. B. aus einer früheren Fallback-Liste)
+      const variants = [{ url: e.url, headers: e.headers }, ...e.fallbacks].filter((v) => {
+        if (!isPlayableUrl(v.url)) {
+          skipped.unsupported++;
+          return false;
+        }
+        if (!options.keepIp && isBareIpUrl(v.url)) {
+          skipped.ip++;
+          return false;
+        }
+        return true;
+      });
+      if (variants.length === 0) continue;
 
       const keys = keysOf(e, ambiguous);
       let group = keys.map((k) => byKey.get(k)).find((g) => g !== undefined);
@@ -193,21 +200,23 @@ export function groupEntries(loaded: readonly LoadedSource[], options: GroupOpti
 
       const seen = urlsByGroup.get(group) ?? new Set<string>();
       urlsByGroup.set(group, seen);
-      const key = urlKey(e.url);
-      if (seen.has(key)) {
-        skipped.duplicate++;
-        continue;
+      for (const v of variants) {
+        const key = urlKey(v.url);
+        if (seen.has(key)) {
+          skipped.duplicate++;
+          continue;
+        }
+        seen.add(key);
+        group.candidates.push({
+          url: v.url,
+          headers: { ...v.headers },
+          sourceId: source.id,
+          sourceLabel: source.label,
+          urlRank: source.urlRank,
+          height: heightOf(e.name),
+          check: null,
+        });
       }
-      seen.add(key);
-      group.candidates.push({
-        url: e.url,
-        headers: { ...e.headers },
-        sourceId: source.id,
-        sourceLabel: source.label,
-        urlRank: source.urlRank,
-        height: heightOf(e.name),
-        check: null,
-      });
     }
   }
   return { groups, skipped };
@@ -242,20 +251,35 @@ function extinf(attrs: Record<string, string>, name: string): string {
   return `#EXTINF:-1${parts.length ? ` ${parts.join(' ')}` : ''},${title(name)}`;
 }
 
-function entryLines(g: ChannelGroup, c: Candidate, name: string, groupTitle: string): string[] {
+function entryLines(g: ChannelGroup, c: Candidate, name: string, groupTitle: string, fallbacks: readonly Candidate[] = []): string[] {
   const lines = [extinf({ 'tvg-id': g.tvgId, 'tvg-name': g.tvgName || g.name, 'tvg-logo': g.logo, 'group-title': groupTitle }, name)];
   if (c.headers.referrer) lines.push(`#EXTVLCOPT:http-referrer=${title(c.headers.referrer)}`);
   if (c.headers.userAgent) lines.push(`#EXTVLCOPT:http-user-agent=${title(c.headers.userAgent)}`);
+  for (const f of fallbacks) lines.push(formatFallback(f));
   lines.push(c.url);
   return lines;
 }
 
-/** Ein Eintrag pro Sender mit der besten Adresse – zum Import in ColinTV. */
+/**
+ * Adressen für die ColinTV-Liste in Rangfolge. Adressen, die bei der Prüfung nicht erreichbar waren,
+ * kommen nur hinein, wenn für den Sender gar keine Adresse erreichbar war (vielleicht nur kurz gestört).
+ */
+export function playlistCandidates(candidates: readonly Candidate[]): Candidate[] {
+  const ranked = rankCandidates(candidates);
+  const usable = ranked.filter((c) => c.check === null || c.check.ok);
+  return (usable.length > 0 ? usable : ranked).slice(0, 1 + MAX_FALLBACKS);
+}
+
+/**
+ * Ein Eintrag pro Sender zum Import in ColinTV: die beste Adresse als Stream, die übrigen als
+ * #COLINTV-FALLBACK-Zeilen, zu denen ColinTV wechselt, wenn die beste ausfällt. Andere Player
+ * überlesen diese Zeilen und spielen die beste Adresse.
+ */
 export function renderBestM3u(groups: readonly ChannelGroup[]): string {
   const lines = ['#EXTM3U'];
   for (const g of groups) {
-    const best = rankCandidates(g.candidates)[0];
-    if (best) lines.push(...entryLines(g, best, g.name, g.category));
+    const [best, ...fallbacks] = playlistCandidates(g.candidates);
+    if (best) lines.push(...entryLines(g, best, g.name, g.category, fallbacks));
   }
   return `${lines.join('\n')}\n`;
 }

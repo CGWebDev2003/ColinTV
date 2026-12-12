@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseM3u } from '../../shared/m3u';
-import { buildReport, cleanName, groupEntries, heightOf, isPlayableUrl, rankCandidates, renderAllM3u, renderBestM3u, type Candidate, type SourceSpec } from '../../scripts/fallback/merge';
+import { buildReport, cleanName, groupEntries, heightOf, isPlayableUrl, playlistCandidates, rankCandidates, renderAllM3u, renderBestM3u, type Candidate, type SourceSpec } from '../../scripts/fallback/merge';
+import { MAX_FALLBACKS } from '../../shared/streams';
 
 const spec = (id: string, urlRank: number, extra: Partial<SourceSpec> = {}): SourceSpec => ({ id, label: id, url: `https://${id}.example/list.m3u`, groups: [], categories: true, urlRank, ...extra });
 
@@ -194,6 +195,26 @@ describe('Ausgabe', () => {
     const entry = best.find((e) => e.name === 'ZDF');
     expect(entry).toMatchObject({ url: 'https://restream.example/zdf/playlist.m3u8', tvgId: 'ZDF.de@SD', groupTitle: 'General' });
     expect(best.find((e) => e.name === 'Das Erste')?.headers).toEqual({ referrer: 'https://www.ardmediathek.de/' });
+  });
+
+  it('schreibt die übrigen erreichbaren oder ungeprüften Adressen als Ausweich-Adressen dazu', () => {
+    const entry = parseM3u(renderBestM3u(groups)).find((e) => e.name === 'ZDF');
+    // kodinerds war nicht erreichbar und fehlt deshalb; die ungeprüfte HD-Adresse kommt dazu.
+    expect(entry?.fallbacks).toEqual([{ url: 'https://cdn.example/zdf-hd/playlist.m3u8', headers: {} }]);
+    expect(renderBestM3u(groups)).toContain('#COLINTV-FALLBACK:https://cdn.example/zdf-hd/playlist.m3u8\nhttps://restream.example/zdf/playlist.m3u8');
+  });
+
+  it('nimmt nicht erreichbare Adressen nur, wenn für den Sender keine erreichbar war', () => {
+    const down = (url: string): Candidate => candidate({ url, check: { ok: false, status: 503, ms: 10, reason: 'HTTP 503' } });
+    expect(playlistCandidates([down('https://a.example/1.m3u8'), down('https://a.example/2.m3u8')]).map((c) => c.url)).toEqual(['https://a.example/1.m3u8', 'https://a.example/2.m3u8']);
+    const many = Array.from({ length: MAX_FALLBACKS + 4 }, (_, i) => candidate({ url: `https://a.example/${i}.m3u8` }));
+    expect(playlistCandidates(many)).toHaveLength(1 + MAX_FALLBACKS);
+  });
+
+  it('liest Ausweich-Adressen aus einer eigenen Quelle (z. B. einer früheren Fallback-Liste) wieder ein', () => {
+    const previous = parseM3u(renderBestM3u(groups));
+    const again = groupEntries([{ source: spec('vorher', 3), entries: previous }], { keepIp: false });
+    expect(again.groups.find((g) => g.name === 'ZDF')?.candidates.map((c) => c.url)).toEqual(['https://restream.example/zdf/playlist.m3u8', 'https://cdn.example/zdf-hd/playlist.m3u8']);
   });
 
   it('listet alle Adressen pro Sender in Rangfolge und markiert nicht erreichbare', () => {
