@@ -1,7 +1,7 @@
 {
   "name": "colintv",
   "productName": "ColinTV",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Lokale Fernseh-App für legale, frei verfügbare TV-Livestreams (M3U/HLS).",
   "author": "ColinTV",
@@ -17,8 +17,8 @@
     "lint": "eslint .",
     "test": "vitest run",
     "e2e": "npm run -s build && node tests/e2e/run.mjs",
-    "dist:win": "npm run build && electron-builder --win portable --x64",
-    "dist:linux": "npm run build && electron-builder --linux AppImage --x64",
+    "dist:win": "npm run build && electron-builder --win nsis --x64",
+    "dist:linux": "npm run build && electron-builder --linux deb --x64",
     "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --x64",
     "dist:dir": "npm run build && electron-builder --dir",
     "icons": "node scripts/make-icons.mjs",
@@ -70,7 +70,7 @@
     "win": {
       "target": [
         {
-          "target": "portable",
+          "target": "nsis",
           "arch": [
             "x64"
           ]
@@ -78,13 +78,15 @@
       ],
       "icon": "build/icon.ico"
     },
-    "portable": {
-      "artifactName": "ColinTV-${version}-portable.exe"
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "ColinTV-${version}-Setup.${ext}"
     },
     "linux": {
       "target": [
         {
-          "target": "AppImage",
+          "target": "deb",
           "arch": [
             "x64"
           ]
@@ -93,11 +95,11 @@
       "icon": "build/icons",
       "category": "AudioVideo",
       "synopsis": "Lokale Fernseh-App für frei verfügbare TV-Livestreams",
+      "maintainer": "ColinTV",
       "syncDesktopName": true
     },
-    "appImage": {
-      "artifactName": "ColinTV-${version}-${arch}.AppImage",
-      "executableArgs": []
+    "deb": {
+      "artifactName": "ColinTV-${version}-${arch}.${ext}"
     },
     "mac": {
       "target": [

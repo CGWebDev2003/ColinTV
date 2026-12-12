@@ -13,16 +13,13 @@ const isDoc = (v: unknown): v is Doc =>
 
 describe('resolveDataDir', () => {
   it('prefers COLINTV_DATA_DIR', () => {
-    expect(resolveDataDir({ COLINTV_DATA_DIR: '/t', PORTABLE_EXECUTABLE_DIR: '/p' }, '/u')).toBe('/t');
+    expect(resolveDataDir({ COLINTV_DATA_DIR: '/t' }, '/u')).toBe('/t');
   });
-  it('uses data/ next to the portable exe', () => {
-    expect(resolveDataDir({ PORTABLE_EXECUTABLE_DIR: '/p' }, '/u')).toBe(path.join('/p', 'data'));
-  });
-  it('uses data/ next to the AppImage', () => {
-    expect(resolveDataDir({ APPIMAGE: '/home/nutzer/Apps/ColinTV-1.1.0-x86_64.AppImage' }, '/u')).toBe(path.join('/home/nutzer/Apps', 'data'));
-  });
-  it('falls back to userData/data', () => {
+  it('uses userData/data otherwise', () => {
     expect(resolveDataDir({}, '/u')).toBe(path.join('/u', 'data'));
+  });
+  it('ignores the variables of the former portable builds', () => {
+    expect(resolveDataDir({ PORTABLE_EXECUTABLE_DIR: '/p', APPIMAGE: '/a/ColinTV.AppImage' }, '/u')).toBe(path.join('/u', 'data'));
   });
 });
 

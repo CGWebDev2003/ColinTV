@@ -1,29 +1,28 @@
-// Praxistest des gepackten Builds. Startet die App wie ein Nutzer und prüft, dass data/ neben der Programmdatei entsteht.
-//   xvfb-run -a node tests/e2e/packaged.mjs            nach npm run dist:dir: release/linux-unpacked wie die portable .exe
-//                                                      (mit PORTABLE_EXECUTABLE_DIR statt COLINTV_DATA_DIR)
-//   xvfb-run -a node tests/e2e/packaged.mjs appimage   nach npm run dist:linux: das AppImage aus einem eigenen Ordner
-import { copyFile, mkdtemp, readdir, readFile } from 'node:fs/promises';
+// Praxistest des gepackten Builds. Startet die App wie ein Nutzer und prüft, dass data/ im Benutzerprofil entsteht.
+//   xvfb-run -a node tests/e2e/packaged.mjs       nach npm run dist:dir: die ausgepackte App release/linux-unpacked
+//   xvfb-run -a node tests/e2e/packaged.mjs deb   nach npm run dist:linux: das Programm aus dem .deb-Paket
+// XDG_CONFIG_HOME zeigt auf einen leeren Ordner, damit der Test nichts im echten Profil anlegt.
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { _electron as electron } from 'playwright-core';
 import { root, waitFor } from './harness.mjs';
 
-const mode = process.argv[2] === 'appimage' ? 'appimage' : 'portable';
-const appDir = await mkdtemp(path.join(tmpdir(), `colintv-${mode}-`));
-const env = { ...process.env };
+const mode = process.argv[2] === 'deb' ? 'deb' : 'unpacked';
+const profile = await mkdtemp(path.join(tmpdir(), `colintv-${mode}-`));
+const env = { ...process.env, XDG_CONFIG_HOME: profile };
 delete env.COLINTV_DATA_DIR;
 delete env.VITE_DEV_SERVER_URL;
 
 let exe;
-if (mode === 'appimage') {
+if (mode === 'deb') {
   const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
-  exe = path.join(appDir, `ColinTV-${version}-x86_64.AppImage`);
-  await copyFile(path.join(root, 'release', path.basename(exe)), exe);
-  // Ohne FUSE (Container, CI) entpackt die AppImage-Laufzeit sich selbst in ein temporäres Verzeichnis.
-  env.APPIMAGE_EXTRACT_AND_RUN = '1';
+  const installDir = path.join(profile, 'root');
+  execFileSync('dpkg-deb', ['-x', path.join(root, 'release', `ColinTV-${version}-amd64.deb`), installDir]);
+  exe = path.join(installDir, 'opt', 'ColinTV', 'colintv');
 } else {
   exe = path.join(root, 'release', 'linux-unpacked', 'colintv');
-  env.PORTABLE_EXECUTABLE_DIR = appDir;
 }
 
 const app = await electron.launch({ executablePath: exe, env });
@@ -31,7 +30,7 @@ try {
   const win = await app.firstWindow();
   await win.waitForLoadState('domcontentloaded');
   const snapshot = await waitFor(() => win.evaluate(() => window.colintv.getSnapshot()), { timeout: 30_000, message: 'Keine Verbindung zum Main-Prozess' });
-  const dataDir = path.join(appDir, 'data');
+  const dataDir = path.join(profile, 'ColinTV', 'data');
   if (snapshot.dataDir !== dataDir) throw new Error(`Datenordner ist ${snapshot.dataDir}, erwartet ${dataDir}`);
   await waitFor(async () => (await readdir(dataDir)).includes('sources.json'), { message: 'sources.json wird nicht geschrieben' });
   const security = await win.evaluate(() => ({ require: typeof window.require, process: typeof window.process }));
