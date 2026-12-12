@@ -4,6 +4,8 @@ import path from 'node:path';
 /**
  * Datenordner: COLINTV_DATA_DIR (Tests) > neben der portablen .exe > neben dem AppImage > userData.
  * Die portable .exe setzt PORTABLE_EXECUTABLE_DIR, die AppImage-Laufzeit APPIMAGE (Pfad der .AppImage-Datei).
+ * Die macOS-App nutzt userData (~/Library/Application Support/ColinTV/data): Neben ColinTV.app liegt meist
+ * /Applications, und eine aus dem Download gestartete App läuft von einem schreibgeschützten Ort.
  */
 export function resolveDataDir(env: NodeJS.ProcessEnv, userData: string): string {
   if (env.COLINTV_DATA_DIR) return env.COLINTV_DATA_DIR;
