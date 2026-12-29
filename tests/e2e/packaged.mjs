@@ -7,13 +7,12 @@ import { mkdtemp, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { _electron as electron } from 'playwright-core';
-import { root, waitFor } from './harness.mjs';
+import { executablePath, root, waitFor } from './harness.mjs';
 
 const mode = process.argv[2] === 'deb' ? 'deb' : 'unpacked';
 const profile = await mkdtemp(path.join(tmpdir(), `colintv-${mode}-`));
 const env = { ...process.env, XDG_CONFIG_HOME: profile };
 delete env.COLINTV_DATA_DIR;
-delete env.VITE_DEV_SERVER_URL;
 
 let exe;
 if (mode === 'deb') {
@@ -22,7 +21,7 @@ if (mode === 'deb') {
   execFileSync('dpkg-deb', ['-x', path.join(root, 'release', `ColinTV-${version}-amd64.deb`), installDir]);
   exe = path.join(installDir, 'opt', 'ColinTV', 'colintv');
 } else {
-  exe = path.join(root, 'release', 'linux-unpacked', 'colintv');
+  exe = executablePath;
 }
 
 const app = await electron.launch({ executablePath: exe, env });

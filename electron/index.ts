@@ -14,9 +14,15 @@ import { RemoteService } from './remote/service';
 import { AppRepository } from './repo';
 import { StreamHeaderHooks } from './streams/headers';
 import { IPC } from '../shared/api';
-import { createMainWindow } from './window';
+import { createMainWindow, RENDERER_ORIGIN } from './window';
 
 protocol.registerSchemesAsPrivileged([{ scheme: LOGO_SCHEME, privileges: { standard: true, secure: true } }]);
+
+// `vitron dev` startet Electron ohne package.json: Name und Datenordner wie in der gepackten App setzen.
+if (!app.isPackaged) {
+  app.setName('ColinTV');
+  app.setPath('userData', path.join(app.getPath('appData'), app.name));
+}
 
 // Fernbedienung (WebRTC): echte LAN-Adressen statt mDNS-Namen anbieten, damit Handys im selben WLAN
 // ColinTV auch dann direkt erreichen, wenn das Netz keine mDNS-Auflösung erlaubt.
@@ -31,7 +37,6 @@ const isFirstInstance = app.requestSingleInstanceLock();
 if (!isFirstInstance) app.quit();
 
 let mainWindow: BrowserWindow | null = null;
-const devServerUrl = process.env.VITE_DEV_SERVER_URL;
 
 app.on('second-instance', () => {
   if (!mainWindow) return;
@@ -67,8 +72,7 @@ async function start(): Promise<void> {
 
   const snapshot = (): Snapshot => ({ ...repo.snapshot(), epg: epg.status(), remote: remote.status(), dataDir, version: app.getVersion() });
 
-  const devOrigin = devServerUrl ? new URL(devServerUrl).origin : null;
-  const streams = new StreamHeaderHooks((url) => devOrigin !== null && url.startsWith(devOrigin));
+  const streams = new StreamHeaderHooks((url) => url.startsWith(`${RENDERER_ORIGIN}/`));
   streams.install(session.defaultSession);
 
   const logos = new LogoCache(path.join(dataDir, 'logos'), fetchFn);

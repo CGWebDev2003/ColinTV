@@ -2,10 +2,9 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { watch } from 'node:fs';
 import { mkdtemp } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { readJson, root, setWindowSize, waitFor } from './harness.mjs';
+import { executablePath, readJson, root, setWindowSize, waitFor } from './harness.mjs';
 import { row, withApp } from './player.e2e.mjs';
 
 const isFullscreen = (win) => win.evaluate(() => document.fullscreenElement !== null);
@@ -92,11 +91,10 @@ export const tests = {
       const secondDir = await mkdtemp(path.join(tmpdir(), 'colintv-second-'));
       const touched = [];
       const watcher = watch(secondDir, (_event, file) => touched.push(file));
-      const electronPath = createRequire(import.meta.url)('electron');
-      const env = { ...process.env, COLINTV_DATA_DIR: secondDir, VITE_DEV_SERVER_URL: '' };
+      const env = { ...process.env, COLINTV_DATA_DIR: secondDir };
       // Als root (CI-Container) startet Chromium nur ohne Sandbox – Playwright setzt das für die erste Instanz selbst.
-      const args = process.getuid?.() === 0 ? ['--no-sandbox', root] : [root];
-      const second = spawn(electronPath, args, { cwd: root, env, stdio: 'ignore' });
+      const args = process.getuid?.() === 0 ? ['--no-sandbox'] : [];
+      const second = spawn(executablePath, args, { cwd: root, env, stdio: 'ignore' });
       const code = await new Promise((resolve, reject) => {
         const timer = setTimeout(() => {
           second.kill();

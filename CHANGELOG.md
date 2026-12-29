@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an ColinTV. Format nach [Keep a Changelog](https:
 
 ## [Unreleased]
 
+### Changed
+- Entwicklung und Builds laufen über [Vitron](https://vitron.tada5hi.net) statt über eigene Skripte: `npm run dev` und `npm run dist:*` heißen wie bisher. Dafür ist Node.js 24.15 oder neuer nötig.
+- Die gepackte App lädt ihre Oberfläche von `http://vitron.localhost` (nur innerhalb der App erreichbar) statt über `file://`.
+- Die electron-builder-Einstellungen liegen in `electron-builder.yml` statt in `package.json`.
+- Die End-to-End-Tests starten die gepackte App.
+
+### Removed
+- `npm run build` und `npm start`. `npm run dist:dir` baut und packt die App nach `release/`.
+
 ## [2.0.0] – 2026-12-12
 
 ### Added

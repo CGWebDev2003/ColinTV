@@ -126,11 +126,20 @@ export async function makeDataDir(base, settings = {}) {
   return dir;
 }
 
+const arch = process.arch === 'x64' ? '' : `-${process.arch}`;
+
+/** Die ausgepackte App aus npm run dist:dir. */
+export const executablePath = path.join(root, 'release', {
+  darwin: `mac${arch}/ColinTV.app/Contents/MacOS/ColinTV`,
+  linux: `linux${arch}-unpacked/colintv`,
+  win32: `win${arch}-unpacked/ColinTV.exe`,
+}[process.platform] ?? '');
+
 export async function launch(dataDir) {
   const app = await electron.launch({
-    args: [root],
+    executablePath,
     cwd: root,
-    env: { ...process.env, COLINTV_DATA_DIR: dataDir, VITE_DEV_SERVER_URL: '' },
+    env: { ...process.env, COLINTV_DATA_DIR: dataDir },
   });
   const win = await app.firstWindow();
   const errors = [];

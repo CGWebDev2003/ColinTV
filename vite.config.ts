@@ -19,12 +19,9 @@ export default defineConfig({
   base: './',
   plugins: [react(), devCsp()],
   build: {
-    outDir: 'dist',
-    emptyOutDir: true,
     target: 'chrome140',
     assetsInlineLimit: 0,
   },
-  server: { port: 5173, strictPort: true },
   test: {
     include: ['tests/unit/**/*.test.ts'],
     environment: 'node',

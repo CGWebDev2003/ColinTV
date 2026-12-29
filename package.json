@@ -6,21 +6,18 @@
   "description": "Lokale Fernseh-App für legale, frei verfügbare TV-Livestreams (M3U/HLS).",
   "author": "ColinTV",
   "license": "UNLICENSED",
-  "main": "dist-electron/main.cjs",
+  "main": ".vitron/main/index.js",
   "desktopName": "colintv.desktop",
-  "type": "module",
   "scripts": {
-    "dev": "node scripts/dev.mjs",
-    "build": "vite build && node scripts/build-electron.mjs",
-    "start": "electron .",
+    "dev": "vitron dev",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run",
-    "e2e": "npm run -s build && node tests/e2e/run.mjs",
-    "dist:win": "npm run build && electron-builder --win nsis --x64",
-    "dist:linux": "npm run build && electron-builder --linux deb --x64",
-    "dist:mac": "npm run build && electron-builder --mac dmg --arm64 --x64",
-    "dist:dir": "npm run build && electron-builder --dir",
+    "e2e": "npm run -s dist:dir && node tests/e2e/run.mjs",
+    "dist:win": "vitron build --flags win,x64,publish=never",
+    "dist:linux": "vitron build --flags linux,x64,publish=never",
+    "dist:mac": "vitron build --flags mac,arm64,x64,publish=never",
+    "dist:dir": "vitron build --flags dir",
     "icons": "node scripts/make-icons.mjs",
     "fallback": "node scripts/fallback-playlist.mjs"
   },
@@ -48,79 +45,8 @@
     "typescript": "~6.0",
     "typescript-eslint": "^8.75.0",
     "uqr": "^0.1.3",
-    "vite": "^8.4.2",
-    "vitest": "^5.1.2"
-  },
-  "build": {
-    "appId": "de.colintv.app",
-    "productName": "ColinTV",
-    "copyright": "ColinTV",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "dist/**",
-      "dist-electron/**",
-      "!**/*.map",
-      "build/icon.png",
-      "package.json"
-    ],
-    "asar": true,
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "artifactName": "ColinTV-${version}-Setup.${ext}"
-    },
-    "linux": {
-      "target": [
-        {
-          "target": "deb",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icons",
-      "category": "AudioVideo",
-      "synopsis": "Lokale Fernseh-App für frei verfügbare TV-Livestreams",
-      "maintainer": "ColinTV",
-      "syncDesktopName": true
-    },
-    "deb": {
-      "artifactName": "ColinTV-${version}-${arch}.${ext}"
-    },
-    "mac": {
-      "target": [
-        {
-          "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        }
-      ],
-      "icon": "build/icon.icns",
-      "category": "public.app-category.video",
-      "identity": "-",
-      "hardenedRuntime": false,
-      "extendInfo": {
-        "NSLocalNetworkUsageDescription": "ColinTV verbindet sich im WLAN direkt mit deinem Handy, wenn du es als Fernbedienung nutzt."
-      }
-    },
-    "dmg": {
-      "artifactName": "ColinTV-${version}-${arch}.${ext}"
-    }
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "vitron": "^3.0.0"
   }
 }
