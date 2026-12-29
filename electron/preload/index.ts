@@ -1,6 +1,6 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import { IPC, type ColinApi } from '../shared/api';
-import type { RemoteOffer, Snapshot } from '../shared/types';
+import { IPC, type ColinApi } from '../../shared/api';
+import type { RemoteOffer, Snapshot } from '../../shared/types';
 
 const invoke = <T>(channel: string, ...args: unknown[]): Promise<T> => ipcRenderer.invoke(channel, ...args);
 

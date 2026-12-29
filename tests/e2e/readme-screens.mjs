@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { _electron as electron } from 'playwright-core';
-import { ensureHlsFixture, root, setWindowSize, startServer, tmp, videoTime, waitFor } from './harness.mjs';
+import { ensureHlsFixture, executablePath, root, setWindowSize, startServer, tmp, videoTime, waitFor } from './harness.mjs';
 
 const PLAYLIST_URL = 'https://iptv-org.github.io/iptv/countries/de.m3u';
 const EPG_URL = 'https://iptv-epg.org/files/epg-de.xml.gz';
@@ -71,9 +71,10 @@ await writeFile(
 await writeFile(path.join(dataDir, 'settings.json'), JSON.stringify({ epgUrl: EPG_URL, osdSeconds: 4 }));
 
 const app = await electron.launch({
-  args: ['--force-device-scale-factor=2', root],
+  executablePath,
+  args: ['--force-device-scale-factor=2'],
   cwd: root,
-  env: { ...process.env, COLINTV_DATA_DIR: dataDir, VITE_DEV_SERVER_URL: '' },
+  env: { ...process.env, COLINTV_DATA_DIR: dataDir },
 });
 try {
   const win = await app.firstWindow();

@@ -2,8 +2,7 @@
 /node_modules
 
 # build output
-/dist
-/dist-electron
+/.vitron
 /release
 
 # local app data (dev/test)

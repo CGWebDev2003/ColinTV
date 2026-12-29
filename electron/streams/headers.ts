@@ -62,7 +62,8 @@ export class StreamHeaderHooks {
         callback({ requestHeaders: details.requestHeaders });
         return;
       }
-      callback({ requestHeaders: withStreamRequestHeaders(details.requestHeaders, this.active) });
+      // Die eigene Adresse der App geht Stream-Server nichts an; manche lehnen fremde Origins ab.
+      callback({ requestHeaders: withStreamRequestHeaders(without(details.requestHeaders, ['origin']), this.active) });
     });
     session.webRequest.onHeadersReceived(filter, (details, callback) => {
       if (!STREAM_TYPES.has(details.resourceType) || this.isAppUrl(details.url)) {

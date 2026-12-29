@@ -1,5 +1,9 @@
-import { BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import path from 'node:path';
+import { serve } from 'vitron/main';
+
+/** Adresse des Renderers: gepackt liefert Vitron die Dateien unter einer festen, nur in der App gültigen Adresse aus. */
+export const RENDERER_ORIGIN = app.isPackaged ? 'http://vitron.localhost' : `http://localhost:${process.env.PORT}`;
 
 /** Kleinste Größe des großen Fensters (der Miniplayer darf kleiner sein). */
 export const MAIN_MIN_SIZE = { width: 360, height: 560 } as const;
@@ -14,9 +18,9 @@ export function createMainWindow(): BrowserWindow {
     backgroundColor: '#06090f',
     title: 'ColinTV',
     autoHideMenuBar: true,
-    icon: path.join(__dirname, '../build/icon.png'),
+    icon: path.join(__dirname, '../../build/icon.png'),
     webPreferences: {
-      preload: path.join(__dirname, 'preload.cjs'),
+      preload: path.join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -36,11 +40,9 @@ export function createMainWindow(): BrowserWindow {
   });
   win.webContents.on('will-navigate', (event) => event.preventDefault());
 
-  const devUrl = process.env.VITE_DEV_SERVER_URL;
-  if (devUrl) {
-    void win.loadURL(devUrl);
-  } else {
-    void win.loadFile(path.join(__dirname, '../dist/index.html'));
-  }
+  serve(win, { directory: path.join(__dirname, '../renderer'), port: process.env.PORT }).catch((err: unknown) => {
+    console.error('Oberfläche konnte nicht geladen werden', err);
+    app.quit();
+  });
   return win;
 }

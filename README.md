@@ -346,7 +346,7 @@ Die Programmdaten stammen aus der eingetragenen XMLTV-Quelle (Standard: `https:/
 
 ## Entwicklung
 
-Voraussetzung ist Node.js 22 (LTS) oder neuer.
+Voraussetzung ist Node.js 24.15 oder neuer.
 
 ```bash
 npm install
@@ -358,11 +358,9 @@ npm run dev
 
 | Befehl | Zweck |
 | --- | --- |
-| `npm run dev` | Vite-Dev-Server und Electron mit Neustart bei Änderungen |
-| `npm run build` | Renderer (Vite) nach `dist/`, Main und Preload (esbuild) nach `dist-electron/` |
-| `npm start` | gebaute App starten |
+| `npm run dev` | Entwicklung mit [Vitron](https://vitron.tada5hi.net): Vite-Dev-Server und Electron mit Neustart bei Änderungen |
 | `npm test` | Unit-Tests (Vitest) |
-| `npm run e2e` | baut und startet End-to-End-Tests mit Playwright (`_electron`); unter Linux ohne Display automatisch über `xvfb-run` |
+| `npm run e2e` | packt die App (`dist:dir`) und startet End-to-End-Tests mit Playwright (`_electron`); unter Linux ohne Display automatisch über `xvfb-run` |
 | `npm run typecheck` / `npm run lint` | TypeScript (strict) und ESLint |
 | `npm run dist:win` | Windows-Installer (Setup.exe) nach `release/` |
 | `npm run dist:linux` | Linux-Installer (.deb) nach `release/` |
@@ -381,6 +379,8 @@ src/               React-Renderer (CSS Modules, Design Tokens in src/styles/toke
 scripts/           Build-Skripte; scripts/fallback/ enthält das Fallback-Skript (Quellen, Zusammenführen, Prüfen)
 tests/             Unit-Tests (tests/unit) und End-to-End-Tests (tests/e2e)
 assets/            Originallogo und Icon-Vorlage
+vitron.config.mjs  Ordner und Port für Vitron; die Builds landen in .vitron/
+electron-builder.yml  Einstellungen für die Installer
 build/             erzeugte Icons für electron-builder
 docs/screenshots/  Bilder für diese README
 ```
@@ -404,7 +404,7 @@ Der erste Test startet die ausgepackte App, der zweite das Programm aus dem .deb
 Das Skript lädt die iptv-org-Liste und die echten Programmdaten, ersetzt jeden Stream durch ein lokales Testbild und speichert die Bilder als WebP in `docs/screenshots/`. Nötig sind `xvfb-run`, ffmpeg und ImageMagick.
 
 ```bash
-npm run build && xvfb-run -a --server-args="-screen 0 1920x1080x24" node tests/e2e/readme-screens.mjs
+npm run dist:dir && xvfb-run -a --server-args="-screen 0 1920x1080x24" node tests/e2e/readme-screens.mjs
 ```
 
 ### Sicherheit
